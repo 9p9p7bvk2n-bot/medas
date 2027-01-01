@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useSyncExternalStore } from "react";
 import { signIn, type SignInState } from "@/lib/server/admin";
 import { button, input } from "./ui";
 
@@ -10,8 +10,19 @@ const text = {
   server: "Не получилось проверить. Попробуйте ещё раз чуть позже.",
 };
 
+const never = () => () => {};
+
 export function LoginForm() {
+  // По обычному http:// пароль ушёл бы по сети открытым текстом, поэтому там его даже не спрашиваем.
+  const safe = useSyncExternalStore(never, () => window.isSecureContext, () => true);
   const [state, action, sending] = useActionState<SignInState, FormData>(signIn, { problem: null, login: "" });
+  if (!safe) {
+    return (
+      <p role="alert" className="border border-garnet/50 p-5">
+        Здесь войти нельзя: этот адрес не защищён, и пароль могли бы перехватить. Откройте панель по адресу, который начинается с https://, или на самом ноутбуке: http://localhost:3000/admin
+      </p>
+    );
+  }
   return (
     <form action={action} className="space-y-5">
       <div>

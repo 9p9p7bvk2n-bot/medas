@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkBooking, daySlots, firstDay, isPast, normalizePhone, overlaps } from "./booking.ts";
-import { checkTicket, fingerprint, hashToken, isToken, issueTicket, network, newToken } from "./ticket.ts";
+import { checkTicket, clientIp, fingerprint, hashToken, isToken, issueTicket, network, newToken } from "./ticket.ts";
 import { numericDate, panelDate } from "../i18n/format.ts";
 import { addDays, formatTime, isDate, tashkentClock, toInstant, weekday } from "./time.ts";
 
@@ -78,6 +78,12 @@ test("пропуск формы нельзя подделать, отправи�
   assert.equal(checkTicket(ticket, "ключ", t + 24 * 3_600_000), "expired");
   assert.equal(checkTicket(ticket, "другой", t + 10_000), "bad");
   for (const bad of [null, "", "a.b", ticket + "0", ticket.replace(/^./, "z")]) assert.equal(checkTicket(bad, "ключ", t + 10_000), "bad");
+});
+
+test("поддельный адрес не обходит ограничение попыток", () => {
+  assert.equal(clientIp("10.0.0.7"), "10.0.0.7");
+  assert.equal(clientIp("1.2.3.4, 10.0.0.7"), "10.0.0.7");
+  for (const empty of [null, "", "1.2.3.4, "]) assert.equal(clientIp(empty), "unknown");
 });
 
 test("отпечатки", () => {

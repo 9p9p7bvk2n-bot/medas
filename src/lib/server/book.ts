@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { restaurant } from "@content/restaurant";
 import { checkBooking, type BookResult, type Refusal } from "../booking";
-import { checkTicket, fingerprint, hashToken, isToken, newToken } from "../ticket";
+import { checkTicket, clientIp, fingerprint, hashToken, isToken, newToken } from "../ticket";
 import { tashkentClock, toInstant } from "../time";
 import { db, keyFor } from "./db";
 
@@ -44,8 +44,6 @@ export async function book(input: unknown): Promise<BookResult> {
 
     const b = checked.value;
     const token = newToken();
-    // На Vercel этот заголовок ставит сам хостинг, гость подделать его не может.
-    const ip = head.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
     const { data, error } = await db().rpc("create_booking", {
       p_table: b.table,
       p_starts_at: toInstant(b.date, b.time).toISOString(),
@@ -55,7 +53,7 @@ export async function book(input: unknown): Promise<BookResult> {
       p_comment: b.comment,
       p_lang: b.lang,
       p_link_hash: hashToken(token),
-      p_client: fingerprint(keyFor("client"), ip),
+      p_client: fingerprint(keyFor("client"), clientIp(head.get("x-forwarded-for"))),
     });
     if (error) {
       // Имя и телефон в журнал не пишем.

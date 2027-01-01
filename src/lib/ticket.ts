@@ -32,6 +32,12 @@ export function network(ip: string): string {
   return full.slice(0, 4).map((part) => part.replace(/^0+(?=.)/, "")).join(":");
 }
 
+/**
+ * Адрес гостя из заголовка x-forwarded-for. Берём последний: его дописывает сам хостинг.
+ * Всё, что стоит раньше, гость мог прислать сам, чтобы обойти ограничение попыток.
+ */
+export const clientIp = (forwarded: string | null) => forwarded?.split(",").at(-1)?.trim() || "unknown";
+
 /** Отпечаток сети: по нему можно считать заявки, но нельзя узнать адрес. */
 export const fingerprint = (key: string, ip: string) => sign(key, network(ip));
 

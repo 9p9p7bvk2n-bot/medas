@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import type { Role, Staff } from "../admin";
 import { checkPassword, checkTotp, unseal } from "../secrets";
-import { fingerprint } from "../ticket";
+import { clientIp, fingerprint } from "../ticket";
 import { db, keyFor } from "./db";
 
 /** Сколько часов действует вход: одна смена с запасом. */
@@ -22,9 +22,7 @@ const nobody = "scrypt$65536$8$2$cJq0o1l9WmV3dS1mZWRhcw$Zm9yLXRpbWluZy1vbmx5LW5v
 export type SignInResult = "ok" | "wrong" | "limit";
 
 export async function signInWith(login: string, password: string, code: string): Promise<SignInResult> {
-  // На Vercel этот заголовок ставит сам хостинг, подделать его нельзя.
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  const client = fingerprint(keyFor("client"), ip);
+  const client = fingerprint(keyFor("client"), clientIp((await headers()).get("x-forwarded-for")));
 
   // Попытка записывается до проверки: так ограничение не обойти, отправив много запросов сразу.
   // Вместо логина отпечаток: в это поле по ошибке могут ввести пароль.
