@@ -117,13 +117,14 @@ export function BookingForm({ lang, t, tables, floors, hours, notes }: {
 
   const fresh = day.shown === date;
   const biggest = Math.max(...tables.map((x) => x.seats));
-  const busyAt = (id: number, at: number) => fresh && day.busy.some(([table, start]) => table === id && overlaps(start, at));
-  const stateOf = (x: Table): TableState =>
-    x.seats < guests ? "small" : time !== null && busyAt(x.id, time) ? "busy" : x.id === tableId ? "picked" : "free";
+  // Закрытый рестораном стол для гостя просто занят.
+  const busyAt = (x: Table, at: number) => x.closed || (fresh && day.busy.some(([table, start]) => table === x.id && overlaps(start, at)));
+  const stateOf = (x: Table): Exclude<TableState, "soon"> =>
+    x.seats < guests ? "small" : x.closed || (time !== null && busyAt(x, time)) ? "busy" : x.id === tableId ? "picked" : "free";
   // Прошедшие часы не показываем, полностью занятые перечёркиваем.
   const slots = daySlots(hours).filter((at) => !isPast(date, at, day)).map((at) => ({
     at,
-    off: !tables.some((x) => x.seats >= guests && !busyAt(x.id, at)),
+    off: !tables.some((x) => x.seats >= guests && !busyAt(x, at)),
   }));
   const timeOk = time !== null && slots.some((s) => s.at === time && !s.off);
   const table = tables.find((x) => x.id === tableId);

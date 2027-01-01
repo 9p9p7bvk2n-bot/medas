@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { floors } from "@content/tables";
 import { ButtonLink } from "@/components/Button";
+import { CancelBooking } from "@/components/CancelBooking";
 import { defaultLang, dict, isLang } from "@/i18n";
 import { longDate } from "@/i18n/format";
 import { bookingMinutes } from "@/lib/booking";
@@ -33,6 +34,22 @@ export default async function TicketPage({ params }: PageProps<"/[lang]/booking/
   );
 }
 
+type Row = { starts_at: string; ends_at: string; guests: number; name: string; status: string; table_id: number; dining_tables: { floor: number } | null };
+
+async function findBooking(token: string) {
+  const { data, error } = await db()
+    .from("bookings")
+    .select("starts_at, ends_at, guests, name, status, table_id, dining_tables (floor)")
+    .eq("link_hash", hashToken(token))
+    .maybeSingle<Row>();
+  if (error) {
+    console.error("Бронь не открылась:", error.code, error.message);
+    return "error";
+  }
+  const now = Date.now();
+  return data && { data, started: Date.parse(data.starts_at) <= now, ended: Date.parse(data.ends_at) <= now };
+}
+
 async function Ticket({ params }: Pick<PageProps<"/[lang]/booking/[token]">, "params">) {
   const { token } = await params;
   const lang = await currentLang();
@@ -41,20 +58,18 @@ async function Ticket({ params }: Pick<PageProps<"/[lang]/booking/[token]">, "pa
   // Бронь читаем только по запросу гостя, страница с ней заранее не готовится и не сохраняется.
   await connection();
 
-  const { data, error } = await db()
-    .from("bookings")
-    .select("starts_at, guests, name, status, table_id, dining_tables (floor)")
-    .eq("link_hash", hashToken(token))
-    .maybeSingle<{ starts_at: string; guests: number; name: string; status: string; table_id: number; dining_tables: { floor: number } | null }>();
-  if (error) {
-    console.error("Бронь не открылась:", error.code, error.message);
-    return <p className="text-garnet">{t.error}</p>;
-  }
-  if (!data) notFound();
+  const found = await findBooking(token);
+  if (found === "error") return <p className="text-garnet">{t.error}</p>;
+  if (!found) notFound();
+  const { data, started, ended } = found;
 
   const at = tashkentClock(Date.parse(data.starts_at));
   const floor = floors.find((f) => f.id === data.dining_tables?.floor)?.name[lang];
-  const status = data.status === "new" ? t.new : data.status === "confirmed" ? t.confirmed : data.status === "cancelled" ? t.cancelled : t.done;
+  const active = data.status === "new" || data.status === "confirmed";
+  const over = data.status === "no_show" || ended;
+  const status =
+    data.status === "cancelled" ? t.cancelled : over ? t.done : data.status === "arrived" ? t.arrived : data.status === "confirmed" ? t.confirmed : t.new;
+  const canCancel = active && !started;
   const rows = [
     [t.when, `${longDate(at.date, lang)}, ${formatTime(at.minutes)}–${formatTime(at.minutes + bookingMinutes)}`],
     [t.table, `${data.table_id}${floor ? `, ${floor}` : ""}`],
@@ -73,8 +88,13 @@ async function Ticket({ params }: Pick<PageProps<"/[lang]/booking/[token]">, "pa
           </div>
         ))}
       </dl>
-      <p className="mt-8 max-w-[34rem]">{t.keep}</p>
-      <p className="mt-3 max-w-[34rem] text-mist">{t.change}</p>
+      {active && !over && <p className="mt-8 max-w-[34rem]">{t.keep}</p>}
+      {canCancel && (
+        <>
+          <p className="mt-3 max-w-[34rem] text-mist">{t.change}</p>
+          <CancelBooking token={token} t={t} />
+        </>
+      )}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <ButtonLink href={`/${lang}`}>{t.home}</ButtonLink>
         <ButtonLink href={`/${lang}/contacts`} kind="line">

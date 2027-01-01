@@ -1,11 +1,26 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { restaurant } from "@content/restaurant";
 import { checkBooking, type BookResult, type Refusal } from "../booking";
-import { checkTicket, fingerprint, hashToken, newToken } from "../ticket";
+import { checkTicket, fingerprint, hashToken, isToken, newToken } from "../ticket";
 import { tashkentClock, toInstant } from "../time";
 import { db, keyFor } from "./db";
+
+/** Гость отменяет свою бронь. Право на это даёт только личная ссылка. */
+export async function cancelBooking(token: string): Promise<"ok" | "late" | "server"> {
+  try {
+    if (!(await headers()).get("origin") || typeof token !== "string" || !isToken(token)) return "server";
+    const { data, error } = await db().rpc("cancel_own_booking", { p_link_hash: hashToken(token) });
+    if (error) throw new Error(error.message);
+    refresh();
+    return data === "ok" || data === "late" ? data : "server";
+  } catch (e) {
+    console.error("Бронь не отменена:", e instanceof Error ? e.message : e);
+    return "server";
+  }
+}
 
 const answers: Record<string, Refusal> = { taken: "taken", seats: "seats", past: "past", limit: "limit", no_table: "table" };
 

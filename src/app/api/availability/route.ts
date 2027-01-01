@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { restaurant } from "@content/restaurant";
+import { holding } from "@/lib/admin";
 import { bookingMinutes, firstDay, isBookableDay, type Day } from "@/lib/booking";
 import { db, keyFor } from "@/lib/server/db";
 import { issueTicket } from "@/lib/ticket";
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await db()
       .from("bookings")
       .select("table_id, starts_at")
-      .in("status", ["new", "confirmed"])
+      .in("status", holding)
       .gt("starts_at", toInstant(shown, -bookingMinutes).toISOString())
       .lt("starts_at", toInstant(shown, 26 * 60).toISOString());
     if (error) throw new Error(error.message);

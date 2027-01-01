@@ -3,6 +3,7 @@ import type { Marked, Text } from "./types";
 /**
  * Политика конфиденциальности. Описывает то, что сайт делает на самом деле.
  * Это черновик: его должен проверить юрист, потом поставьте example: false.
+ * Вместо {days} сайт подставляет срок хранения из панели: вкладка «Настройки».
  */
 export const privacy: Marked & { parts: { title: Text; text: Text }[] } = {
   example: true,
@@ -50,9 +51,9 @@ export const privacy: Marked & { parts: { title: Text; text: Text }[] } = {
     {
       title: { ru: "Сколько храним", uz: "Qancha saqlaymiz", en: "How long we keep it" },
       text: {
-        ru: "Срок хранения броней ресторан укажет здесь до открытия сайта.",
-        uz: "Bronlarni saqlash muddatini restoran sayt ochilishidan oldin shu yerda koʻrsatadi.",
-        en: "The restaurant will state here how long bookings are kept before the site opens.",
+        ru: "{days} после даты визита. Потом бронь вместе с именем, телефоном и комментарием удаляется автоматически. Это касается и отменённых броней.",
+        uz: "Tashrif sanasidan keyin {days}. Soʻng bron ism, telefon va izoh bilan birga avtomatik oʻchiriladi. Bekor qilingan bronlar ham shunday.",
+        en: "{days} after the date of your visit. After that the booking is deleted automatically, along with the name, phone number and comment. This includes cancelled bookings.",
       },
     },
     {

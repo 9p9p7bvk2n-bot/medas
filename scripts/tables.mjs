@@ -1,4 +1,6 @@
-// Отправляет столы из content/tables.ts в базу. Запуск: npm run tables
+// Отправляет расстановку столов из content/tables.ts в базу. Запуск: npm run tables
+// Число мест у столов, которые уже есть в базе, не трогает: его меняют в панели.
+// Чтобы вернуть число мест из файла: npm run tables -- --seats
 import { createClient } from "@supabase/supabase-js";
 import { floors, tables } from "../content/tables.ts";
 
@@ -16,7 +18,13 @@ if (bad) {
 const db = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 const vip = new Map(floors.map((f) => [f.id, f.vip]));
 const updated_at = new Date().toISOString();
-const rows = tables.map((t) => ({ id: t.id, floor: t.floor, vip: vip.get(t.floor), seats: t.seats, x: t.x, y: t.y, active: true, updated_at }));
+const known = await db.from("dining_tables").select("id, seats");
+if (known.error) {
+  console.error("Столы не прочитаны из базы:", known.error.message);
+  process.exit(1);
+}
+const inBase = new Map(process.argv.includes("--seats") ? [] : known.data.map((t) => [t.id, t.seats]));
+const rows = tables.map((t) => ({ id: t.id, floor: t.floor, vip: vip.get(t.floor), seats: inBase.get(t.id) ?? t.seats, x: t.x, y: t.y, active: true, updated_at }));
 
 const saved = await db.from("dining_tables").upsert(rows);
 if (saved.error) {

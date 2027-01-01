@@ -16,7 +16,8 @@ function pickLang(request: NextRequest): Lang {
 export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   const first = url.pathname.split("/")[1];
-  if ((langs as readonly string[]).includes(first)) return;
+  // Панель сотрудников на одном языке, в адресе её язык не нужен.
+  if (first === "admin" || (langs as readonly string[]).includes(first)) return;
   url.pathname = `/${pickLang(request)}${url.pathname === "/" ? "" : url.pathname}`;
   return NextResponse.redirect(url);
 }

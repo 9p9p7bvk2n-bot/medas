@@ -5,8 +5,8 @@ export const hall: Marked = { example: true };
 
 /**
  * ЧИСЛО МЕСТ ЗА СТОЛАМИ
- * Слева номер стола, справа число мест. Поменяйте число справа,
- * и стулья на схеме перерисуются сами. Можно от 1 до 12 мест.
+ * Слева номер стола, справа число мест, от 1 до 12.
+ * Это начальный список. Сейчас число мест меняют в панели: вкладка «Зал».
  */
 export const seats: Record<number, number> = {
   // 1 этаж
@@ -76,6 +76,6 @@ const places: [id: number, floor: 1 | 2, x: number, y: number][] = [
   [25, 2, 248, 162],
 ];
 
-export type Table = { id: number; floor: 1 | 2; seats: number; x: number; y: number };
+export type Table = { id: number; floor: 1 | 2; seats: number; x: number; y: number; closed?: boolean };
 
 export const tables: Table[] = places.map(([id, floor, x, y]) => ({ id, floor, seats: seats[id], x, y }));

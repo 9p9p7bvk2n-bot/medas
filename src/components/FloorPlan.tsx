@@ -2,17 +2,19 @@ import type { Lang } from "@content/types";
 import { planWidth, type Floor, type Table } from "@content/tables";
 import { chairRadius, chairs, tableSize } from "@/lib/hall";
 
-export type TableState = "free" | "picked" | "busy" | "small";
+/** soon — только в панели: сейчас свободен, но скоро придут гости. */
+export type TableState = "free" | "picked" | "busy" | "small" | "soon";
 
 const look: Record<TableState, { chair: string; top: string; text: string }> = {
   free: { chair: "fill-gold/50", top: "fill-ink stroke-gold", text: "fill-gold-light" },
   picked: { chair: "fill-gold-light", top: "fill-gold stroke-gold-light", text: "fill-ink font-medium" },
   busy: { chair: "fill-mist/25", top: "fill-mist/20 stroke-mist/50", text: "fill-mist" },
+  soon: { chair: "fill-gold/50", top: "fill-ink stroke-gold-light [stroke-dasharray:3_3]", text: "fill-gold-light" },
   small: { chair: "fill-mist/25", top: "fill-none stroke-mist/50 [stroke-dasharray:3_3]", text: "fill-mist" },
 };
 
 /** Один стол со стульями. Занятый перечёркнут, чтобы его отличали не только по цвету. */
-export function TableShape({ table, state, vip }: { table: Pick<Table, "seats" | "x" | "y"> & { id?: number }; state: TableState; vip: boolean }) {
+export function TableShape({ table, state, vip }: { table: Pick<Table, "seats" | "x" | "y"> & { id?: number; floor?: Table["floor"] }; state: TableState; vip: boolean }) {
   const { w, h, corner } = tableSize(table);
   const { x, y } = table;
   const c = look[state];

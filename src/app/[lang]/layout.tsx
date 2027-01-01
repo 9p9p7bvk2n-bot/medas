@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Forum, Golos_Text } from "next/font/google";
 import { notFound } from "next/navigation";
 import { langs } from "@content/types";
 import { restaurant } from "@content/restaurant";
@@ -8,10 +7,8 @@ import { BottomBar } from "@/components/BottomBar";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { dict, isLang } from "@/i18n";
+import { fonts } from "../fonts";
 import "../globals.css";
-
-const forum = Forum({ variable: "--font-forum", weight: "400", subsets: ["latin", "cyrillic"] });
-const golos = Golos_Text({ variable: "--font-golos", subsets: ["latin", "cyrillic"] });
 
 export const viewport: Viewport = { themeColor: "#0c1210", viewportFit: "cover" };
 
@@ -37,7 +34,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!isLang(lang)) notFound();
   const t = dict(lang);
   return (
-    <html lang={lang} data-scroll-behavior="smooth" className={`${forum.variable} ${golos.variable} antialiased`}>
+    <html lang={lang} data-scroll-behavior="smooth" className={fonts}>
       <body className="pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
         <ArchDefs />
         <p className="bg-garnet-deep px-4 py-2 text-center text-sm leading-snug text-garnet">{t.demo}</p>

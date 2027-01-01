@@ -1,5 +1,5 @@
 import type { Lang } from "@content/types";
-import { weekday } from "@/lib/time";
+import { weekday } from "../lib/time.ts";
 
 const currency: Record<Lang, string> = { ru: "сум", uz: "soʻm", en: "UZS" };
 
@@ -15,6 +15,14 @@ export function tableCount(count: number, lang: Lang): string {
   if (lang === "en") return `${count} ${count === 1 ? "table" : "tables"}`;
   const form = new Intl.PluralRules("ru").select(count);
   return `${count} ${form === "one" ? "стол" : form === "few" ? "стола" : "столов"}`;
+}
+
+/** 91 день, 92 дня, 90 дней */
+export function dayCount(count: number, lang: Lang): string {
+  if (lang === "uz") return `${count} kun`;
+  if (lang === "en") return `${count} ${count === 1 ? "day" : "days"}`;
+  const form = new Intl.PluralRules("ru").select(count);
+  return `${count} ${form === "one" ? "день" : form === "few" ? "дня" : "дней"}`;
 }
 
 const weekdays: Record<Lang, string[]> = {
@@ -33,6 +41,12 @@ export function dateParts(date: string, lang: Lang) {
   const [, m, d] = date.split("-").map(Number);
   return { weekday: weekdays[lang][weekday(date)], day: d, month: months[lang][m - 1] };
 }
+
+/** 19.01.2027 */
+export const numericDate = (date: string) => date.split("-").reverse().join(".");
+
+/** Вт, 19.01.2027: так даты показывает панель. */
+export const panelDate = (date: string) => `${weekdays.ru[weekday(date)]}, ${numericDate(date)}`;
 
 /** Сб, 2 января · Shan, 2-yanvar · Sat, 2 January */
 export function longDate(date: string, lang: Lang): string {

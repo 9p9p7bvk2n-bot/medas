@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkBooking, daySlots, firstDay, isPast, normalizePhone, overlaps } from "./booking.ts";
 import { checkTicket, fingerprint, hashToken, isToken, issueTicket, network, newToken } from "./ticket.ts";
+import { numericDate, panelDate } from "../i18n/format.ts";
 import { addDays, formatTime, isDate, tashkentClock, toInstant, weekday } from "./time.ts";
 
 const hours = { open: "12:00", close: "23:00" };
@@ -19,6 +20,11 @@ test("время Ташкента", () => {
   assert.equal(weekday("2027-01-31"), 0);
   assert.equal(formatTime(25 * 60), "01:00");
   for (const bad of ["2027-02-30", "2027-2-1", "вчера", null, 5]) assert.equal(isDate(bad), false);
+});
+
+test("дата в панели", () => {
+  assert.equal(numericDate("2027-01-19"), "19.01.2027");
+  assert.equal(panelDate("2027-01-19"), "Вт, 19.01.2027");
 });
 
 test("последняя бронь заканчивается к закрытию", () => {

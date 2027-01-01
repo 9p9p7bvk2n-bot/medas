@@ -53,6 +53,21 @@ export function normalizePhone(raw: string): string | null {
 const clean = (v: string) => v.normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, (c) => (c === "\n" ? "\n" : " ")).trim();
 const hasLink = (v: string) => /https?:|www\.|:\/\//i.test(v);
 
+/** Имя, телефон и комментарий. */
+export function checkPerson(v: Record<string, unknown>): { ok: true; value: Pick<Booking, "name" | "phone" | "comment"> } | { ok: false; reason: "name" | "phone" | "comment" } {
+  const no = (reason: "name" | "phone" | "comment") => ({ ok: false, reason }) as const;
+  const name = typeof v.name === "string" ? clean(v.name).replace(/\s+/g, " ") : "";
+  const length = [...name].length;
+  if (length < 2 || length > maxName || !/\p{L}/u.test(name) || hasLink(name)) return no("name");
+
+  const phone = typeof v.phone === "string" && v.phone.length < 40 ? normalizePhone(v.phone) : null;
+  if (!phone) return no("phone");
+
+  const comment = typeof v.comment === "string" ? clean(v.comment) : "";
+  if ([...comment].length > maxComment || hasLink(comment)) return no("comment");
+  return { ok: true, value: { name, phone, comment } };
+}
+
 /** Проверяет всё, что прислал гость. Вызывается и на телефоне, и ещё раз на сервере. */
 export function checkBooking(input: unknown, hours: Hours, now: Clock): { ok: true; value: Booking } | { ok: false; reason: Refusal } {
   const no = (reason: Refusal) => ({ ok: false, reason }) as const;
@@ -65,17 +80,10 @@ export function checkBooking(input: unknown, hours: Hours, now: Clock): { ok: tr
   if (!Number.isInteger(v.guests) || (v.guests as number) < 1 || (v.guests as number) > 12) return no("guests");
   if (!Number.isInteger(v.table) || (v.table as number) < 1 || (v.table as number) > 999) return no("table");
 
-  const name = typeof v.name === "string" ? clean(v.name).replace(/\s+/g, " ") : "";
-  const length = [...name].length;
-  if (length < 2 || length > maxName || !/\p{L}/u.test(name) || hasLink(name)) return no("name");
-
-  const phone = typeof v.phone === "string" && v.phone.length < 40 ? normalizePhone(v.phone) : null;
-  if (!phone) return no("phone");
-
-  const comment = typeof v.comment === "string" ? clean(v.comment) : "";
-  if ([...comment].length > maxComment || hasLink(comment)) return no("comment");
+  const person = checkPerson(v);
+  if (!person.ok) return person;
   if (v.consent !== true) return no("consent");
 
   const lang: Lang = v.lang === "uz" || v.lang === "en" ? v.lang : "ru";
-  return { ok: true, value: { date: v.date, time: v.time, guests: v.guests as number, table: v.table as number, name, phone, comment, lang } };
+  return { ok: true, value: { date: v.date, time: v.time, guests: v.guests as number, table: v.table as number, ...person.value, lang } };
 }
