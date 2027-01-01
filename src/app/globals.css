@@ -151,10 +151,31 @@
     translate: 0 2.5rem;
   }
 }
-/* Клош на кнопке «Бронь» приподнимается один раз после нажатия. */
+/* Клош на кнопке «Бронь» приоткрывается один раз после нажатия, под ним на миг блестит звезда. */
+.gleam {
+  opacity: 0;
+}
 @keyframes lift {
-  45% {
-    transform: translateY(-3.2px) rotate(-10deg);
+  40%,
+  60% {
+    transform: translateY(-2px) rotate(-24deg);
+  }
+}
+@keyframes gleam {
+  from,
+  20% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-45deg);
+  }
+  45%,
+  60% {
+    opacity: 1;
+    transform: none;
+  }
+  85%,
+  to {
+    opacity: 0;
+    transform: scale(0.5);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -167,8 +188,12 @@
     animation: card-up 0.35s var(--ease-calm) both;
   }
   .lift {
-    animation: lift 0.6s var(--ease-calm);
+    animation: lift 0.8s var(--ease-calm);
     transform-origin: 4.5px 16px;
+  }
+  .gleam {
+    animation: gleam 0.8s var(--ease-calm);
+    transform-origin: 15.8px 15.1px;
   }
 }
 
