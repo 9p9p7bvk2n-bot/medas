@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { places, zones, type Floor } from "@content/tables";
-import { FloorPlan, TableShape, type TableState as Look } from "@/components/FloorPlan";
+import { FloorPlan } from "@/components/FloorPlan";
+import { TableArt, type TableState as Look } from "@/components/TableArt";
 import { FloorTabs } from "@/components/FloorTabs";
 import { panelDate } from "@/i18n/format";
 import { holding, tableStateAt, type AdminBooking, type AdminDay, type AdminTable, type TableState } from "@/lib/admin";
@@ -11,7 +12,7 @@ import { saveTable } from "@/lib/server/admin";
 import { formatTime, parseTime } from "@/lib/time";
 import { button, guestCount, problems, statusText, toLogin } from "./ui";
 
-const look: Record<TableState, Look> = { free: "free", occupied: "taken", soon: "soon", closed: "busy" };
+const look: Record<TableState, Look> = { free: "free", occupied: "busy", soon: "soon", closed: "closed" };
 const stateText: Record<TableState, string> = { free: "Свободен", occupied: "Занят", soon: "Скоро придут", closed: "Закрыт" };
 
 /** Каждые полчаса от открытия до закрытия. */
@@ -95,8 +96,8 @@ export function HallView({ day, floors, hours, onOpen, onAdd, onChanged, say }: 
         <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-base text-mist">
           {(["free", "occupied", "soon", "closed"] as const).map((state) => (
             <li key={state} className="flex items-center gap-2">
-              <svg viewBox="-30 -18 60 36" className="h-9 w-15 shrink-0" aria-hidden="true">
-                <TableShape seats={2} state={look[state]} />
+              <svg viewBox="-21 -31 42 62" className="h-15 w-10 shrink-0" aria-hidden="true">
+                <TableArt seats={2} state={look[state]} />
               </svg>
               {stateText[state]}
             </li>

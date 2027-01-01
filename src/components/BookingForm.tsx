@@ -11,7 +11,8 @@ import type { Dictionary } from "@/i18n/ru";
 import { bookingMinutes, checkBooking, daySlots, isPast, maxComment, maxDaysAhead, maxName, overlaps, type Day, type Hours, type Refusal } from "@/lib/booking";
 import { book } from "@/lib/server/book";
 import { addDays, formatTime } from "@/lib/time";
-import { FloorPlan, TableShape, type TableState } from "./FloorPlan";
+import { FloorPlan } from "./FloorPlan";
+import { TableArt, type TableState } from "./TableArt";
 import { FloorTabs } from "./FloorTabs";
 import { TableCard } from "./TableCard";
 
@@ -122,7 +123,7 @@ export function BookingForm({ lang, t, tables, floors, hours, notes }: {
   const biggest = Math.max(...tables.map((x) => x.seats));
   // Закрытый рестораном стол для гостя просто занят.
   const busyAt = (x: Table, at: number) => x.closed || (fresh && day.busy.some(([table, start]) => table === x.id && overlaps(start, at)));
-  const stateOf = (x: Table): Exclude<TableState, "soon" | "taken"> =>
+  const stateOf = (x: Table): Exclude<TableState, "soon" | "closed"> =>
     x.seats < guests ? "small" : x.closed || (time !== null && busyAt(x, time)) ? "busy" : x.id === tableId ? "picked" : "free";
   // Прошедшие часы не показываем, полностью занятые перечёркиваем.
   const slots = daySlots(hours).filter((at) => !isPast(date, at, day)).map((at) => ({
@@ -279,8 +280,8 @@ export function BookingForm({ lang, t, tables, floors, hours, notes }: {
           <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-base text-mist">
             {(["free", "picked", "busy", "small"] as const).map((state) => (
               <li key={state} className="flex items-center gap-2">
-                <svg viewBox="-30 -18 60 36" className="h-9 w-15 shrink-0" aria-hidden="true">
-                  <TableShape seats={2} state={state} />
+                <svg viewBox="-21 -31 42 62" className="h-15 w-10 shrink-0" aria-hidden="true">
+                  <TableArt seats={2} state={state} />
                 </svg>
                 {t[state]}
               </li>

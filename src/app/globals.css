@@ -120,6 +120,27 @@
   background: radial-gradient(closest-side, rgb(255 211 133 / 0.85), rgb(245 184 92 / 0.4) 42%, transparent);
   will-change: opacity, scale;
 }
+/* Приборы, бокалы и цветы на телефоне слишком мелкие и сливаются: там только скатерть, тарелки и свеча.
+   Приборы видны лишь на большом и чётком экране. */
+.fine,
+.finest {
+  display: none;
+}
+@media (width >= 40rem) {
+  .fine {
+    display: inline;
+  }
+}
+@media (width >= 40rem) and (min-resolution: 1.5dppx) {
+  .finest {
+    display: inline;
+  }
+}
+@keyframes table-in {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes light {
   from {
     opacity: 0;
@@ -183,6 +204,9 @@
     animation:
       light 0.5s var(--ease-calm) both,
       flicker 3.6s ease-in-out 0.5s infinite;
+  }
+  .table-in {
+    animation: table-in 0.35s ease-out;
   }
   .table-card {
     animation: card-up 0.35s var(--ease-calm) both;

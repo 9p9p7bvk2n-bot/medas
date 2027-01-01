@@ -1,89 +1,95 @@
 import type { Form, Place } from "@content/tables";
 
-// Мебель на схеме. Все размеры в точках схемы, центр стола — ноль.
+// Размеры мебели на схеме. Одна точка — примерно 3 см, центр стола — ноль.
 
-const chairDepth = 6;
-/** От края стола до наружного края спинки. */
-const chairReach = 11.5;
-const sofaReach = 14;
+/** Стул одинаковый у всех столов: ширина вместе со спинкой и сколько он выступает из-под стола. */
+export const chair = { width: 16.8, out: 12.8 };
+export const sofa = { out: 15, arm: 4 };
+/** Обычное расстояние между соседними стульями. */
+const step = 18.8;
+/** Шире на первом этаже нельзя: рядом другие столы. */
+const widest = 68;
 
-export type Furniture = {
+/** Место гостя: край стола напротив него и поворот, 0 — гость сидит снизу. */
+export type Seat = { x: number; y: number; angle: number; onSofa: boolean };
+export type Layout = {
+  round: boolean;
   w: number;
   h: number;
-  /** Сиденья и спинки уже готовыми линиями: так на телефоне рисуется быстрее. */
-  seats: string;
-  backs: string;
-  sofa: { x: number; y: number; w: number; h: number; seams: string } | null;
-  /** Где сидит каждый гость. */
-  points: { x: number; y: number }[];
+  seats: Seat[];
+  /** Меньше единицы, только если в панели поставили больше восьми мест за столом первого этажа. */
+  scale: number;
+  /** Сколько мест на диване. */
+  sofa: number;
+  /** Где на столе свечи и цветы: они не должны попасть на тарелки и табличку. */
+  candles: [number, number][];
+  flowers: [number, number][];
 };
 
 // Округляем, чтобы сервер и телефон рисовали одинаково.
-const r = (v: number) => Number(v.toFixed(1));
+export const near = (v: number) => Number(v.toFixed(2)) || 0;
+const turned = (deg: number) => (deg * Math.PI) / 180;
 
-/** Размер стола. Шире 70 на первом этаже нельзя, иначе он заденет соседний: стулья тогда стоят плотнее. */
-function size(seats: number, form: Form, vip: boolean) {
+/** Стол и места вокруг него. */
+export function layout(seats: number, form: Form, { vip = false, turn = 0 }: { vip?: boolean; turn?: number } = {}): Layout {
   if (form === "round") {
-    const d = seats <= 2 ? 31 : seats <= 4 ? 36 : seats <= 6 ? 40 : 44;
-    return { w: d, h: d };
-  }
-  const inRow = Math.ceil(seats / 2);
-  return vip ? { w: Math.min(inRow * 18 + 8, 108), h: 38 } : { w: Math.min(inRow * 14 + 14, 70), h: 31 };
-}
-
-/** Стулья, кресла и диваны вокруг стола: мест нарисовано ровно столько, сколько за столом. */
-export function furniture(seats: number, form: Form, { vip = false, soft = vip }: { vip?: boolean; soft?: boolean } = {}): Furniture {
-  const { w, h } = size(seats, form, vip);
-  const out: Furniture = { w, h, seats: "", backs: "", sofa: null, points: [] };
-
-  /** Одно место у края стола: (x, y) — край, (nx, ny) — направление от стола, room — сколько места по ширине. */
-  function chair(x: number, y: number, nx: number, ny: number, room: number) {
-    const half = Math.min(soft ? 12 : 10.5, room - 2.5) / 2;
-    const at = (along: number, away: number) => `${r(x - ny * along + nx * away)} ${r(y + nx * along + ny * away)}`;
-    const flat = half - chairDepth / 2;
-    out.seats += `M${at(-flat, 5.2)}L${at(flat, 5.2)}`;
-    // У кресла есть подлокотники, у стула только спинка.
-    out.backs += soft ? `M${at(-half, 3.6)}L${at(-half, 8)}Q${at(-half, 10.4)} ${at(-half + 2.4, 10.4)}L${at(half - 2.4, 10.4)}Q${at(half, 10.4)} ${at(half, 8)}L${at(half, 3.6)}` : `M${at(-half, 9)}Q${at(0, 11.4)} ${at(half, 9)}`;
-    out.points.push({ x: r(x + nx * 5.2), y: r(y + ny * 5.2) });
-  }
-
-  if (form === "round") {
-    const start = seats === 4 ? Math.PI / 4 : seats === 3 ? -Math.PI / 2 : 0;
-    const room = (Math.PI * (w + 10)) / seats;
-    for (let i = 0; i < seats; i++) {
-      const angle = start + (i / seats) * Math.PI * 2;
-      const [nx, ny] = [Math.cos(angle), Math.sin(angle)];
-      chair((nx * w) / 2, (ny * w) / 2, nx, ny, room);
-    }
-    return out;
+    const radius = seats <= 2 ? 16 : seats <= 4 ? 20 : 22;
+    // Сверху всегда промежуток, там свеча. Двое сидят друг напротив друга.
+    const first = seats <= 2 ? 0 : 180 / seats;
+    return {
+      round: true, w: radius * 2, h: radius * 2, sofa: 0,
+      scale: Math.min(1, (2 * Math.PI * (radius + 1)) / seats / 15.6),
+      seats: Array.from({ length: seats }, (_, i) => {
+        const a = first + (i / seats) * 360;
+        return { x: near(radius * Math.sin(turned(a))), y: near(-radius * Math.cos(turned(a))), angle: near((a + 180) % 360), onSofa: false };
+      }),
+      candles: [seats <= 2 ? [9.4, -9.2] : seats <= 4 ? [0, -11.6] : [0, -9.4]],
+      flowers: seats === 4 ? [[0, 11.2]] : [],
+    };
   }
 
   const top = Math.ceil(seats / 2);
-  const along = (i: number, count: number) => r(((i + 0.5) / count - 0.5) * w);
-  if (form === "sofa") {
-    const depth = sofaReach - 2;
-    out.sofa = {
-      x: r(-w / 2 - 1), y: r(-h / 2 - sofaReach), w: w + 2, h: depth,
-      seams: Array.from({ length: top - 1 }, (_, i) => `M${r(((i + 1) / top - 0.5) * w)} ${r(-h / 2 - 2.5)}v${4 - depth}`).join(""),
-    };
-    for (let i = 0; i < top; i++) out.points.push({ x: along(i, top), y: r(-h / 2 - depth / 2 - 1) });
-  } else {
-    for (let i = 0; i < top; i++) chair(along(i, top), -h / 2, 0, -1, w / top);
-  }
-  const bottom = seats - top;
-  for (let i = 0; i < bottom; i++) chair(along(i, bottom), h / 2, 0, 1, w / bottom);
-  return out;
+  const gap = vip ? step : Math.min(step, (widest - 2) / top);
+  const w = near(top === 1 ? 27 : Math.min(top * step + 3.8, vip ? Infinity : widest));
+  // Повёрнутый стол с местом посередине чуть шире, чтобы табличка не легла на тарелку.
+  const h = vip ? 36 : turn && top > 2 && top % 2 ? 38 : 32;
+  const row = (count: number) => Array.from({ length: count }, (_, i) => near((i - (count - 1) / 2) * gap));
+  const spot = (x: number, y: number, angle: number, onSofa: boolean): Seat => (turn ? { x: near(-y), y: x, angle: (angle + 90) % 360, onSofa } : { x, y, angle, onSofa });
+  const put = (x: number): [number, number] => (turn ? [0, x] : [x, 0]);
+  const side = top === 2 ? 15 : vip ? 20 : 18.8;
+  return {
+    round: false, w: turn ? h : w, h: turn ? w : h,
+    scale: Math.min(1, gap / 16.2),
+    sofa: form === "sofa" ? top : 0,
+    seats: [...row(top).map((x) => spot(x, -h / 2, 180, form === "sofa")), ...row(seats - top).map((x) => spot(x, h / 2, 0, false))],
+    candles: top === 1 ? [[9.4, turn ? 9.4 : -9.8]] : top > 3 ? [put(-side), put(side)] : [put(-side)],
+    flowers: top === 1 ? [] : top > 4 ? [put(-side - 15), put(side + 15)] : top > 3 ? [] : [put(side)],
+  };
 }
 
 type Spot = Pick<Place, "x" | "y" | "form" | "floor" | "turn" | "room">;
 
 /** Сколько места стол занимает на схеме вместе со стульями. */
 export function footprint(place: Spot, seats: number) {
-  const { w, h } = size(seats, place.form, place.floor === 2);
-  const wide = place.form === "round" ? w / 2 + chairReach : w / 2 + 1;
-  const tall = h / 2 + (place.form === "sofa" ? sofaReach : chairReach);
-  const [dx, dy] = place.turn ? [tall, wide] : [wide, tall];
-  return { left: place.x - dx, right: place.x + dx, top: place.y - dy, bottom: place.y + dy };
+  const l = layout(seats, place.form, { vip: place.floor === 2, turn: place.turn });
+  const box = { left: -l.w / 2, right: l.w / 2, top: -l.h / 2, bottom: l.h / 2 };
+  const add = (x: number, y: number) => {
+    box.left = Math.min(box.left, x);
+    box.right = Math.max(box.right, x);
+    box.top = Math.min(box.top, y);
+    box.bottom = Math.max(box.bottom, y);
+  };
+  for (const s of l.seats.filter((x) => !x.onSofa)) {
+    const [sin, cos] = [Math.sin(turned(s.angle)), Math.cos(turned(s.angle))];
+    // Углы спинки стула: она дугой, поэтому по краям выступает меньше.
+    for (const [along, away] of [[0, chair.out], [-6, chair.out - 1.5], [6, chair.out - 1.5], [-chair.width / 2, 5], [chair.width / 2, 5]])
+      add(s.x + (along * cos - away * sin) * l.scale, s.y + (along * sin + away * cos) * l.scale);
+  }
+  if (l.sofa) {
+    add(-l.w / 2 - sofa.arm, -l.h / 2 - sofa.out);
+    add(l.w / 2 + sofa.arm, 0);
+  }
+  return { left: place.x + box.left, right: place.x + box.right, top: place.y + box.top, bottom: place.y + box.bottom };
 }
 
 /** Куда можно нажать, чтобы попасть в стол: большой квадрат вокруг стола или вся комната. */

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { floors, places, planWidth, seats, tables } from "../../content/tables.ts";
-import { footprint, furniture, touchArea } from "./hall.ts";
+import { footprint, layout, touchArea } from "./hall.ts";
 
 type Box = { left: number; right: number; top: number; bottom: number };
 const ids = Object.keys(places).map(Number);
@@ -12,10 +12,17 @@ test("у каждого стола есть место на схеме и чис
   for (const t of tables) assert.ok(Number.isInteger(t.seats) && t.seats >= 1 && t.seats <= 12, `стол ${t.id}: мест ${t.seats}`);
 });
 
-test("стульев и мест на диване нарисовано столько же, сколько мест за столом", () => {
+test("мест нарисовано столько же, сколько за столом", () => {
   for (const form of ["round", "long", "sofa"] as const)
     for (const vip of [false, true])
-      for (let n = 1; n <= 12; n++) assert.equal(new Set(furniture(n, form, { vip }).points.map((p) => `${p.x};${p.y}`)).size, n, `${form}, мест ${n}`);
+      for (const turn of [0, 90])
+        for (let n = 1; n <= 12; n++) assert.equal(new Set(layout(n, form, { vip, turn }).seats.map((s) => `${s.x};${s.y}`)).size, n, `${form}, мест ${n}`);
+});
+
+test("стулья у всех столов одного размера, а стол на 6 заметно больше стола на 2", () => {
+  for (const t of tables) assert.equal(layout(t.seats, places[t.id].form, { vip: t.floor === 2, turn: places[t.id].turn }).scale, 1, `стол ${t.id}`);
+  const area = (n: number) => layout(n, "long").w * layout(n, "long").h;
+  assert.ok(area(6) > area(2) * 2);
 });
 
 test("столы помещаются на этаж и не налезают друг на друга при любом числе мест", () => {

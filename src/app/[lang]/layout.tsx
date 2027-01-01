@@ -6,6 +6,7 @@ import { ArchDefs } from "@/components/Arch";
 import { BottomBar } from "@/components/BottomBar";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { TableArtDefs } from "@/components/TableArt";
 import { dict, isLang } from "@/i18n";
 import { fonts } from "../fonts";
 import "../globals.css";
@@ -37,6 +38,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html lang={lang} data-scroll-behavior="smooth" className={fonts}>
       <body className="pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0">
         <ArchDefs />
+        <TableArtDefs />
         <p className="bg-garnet-deep px-4 py-2 text-center text-sm leading-snug text-garnet">{t.demo}</p>
         <div className="relative">
           <Header lang={lang} t={t} />

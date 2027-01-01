@@ -71,6 +71,9 @@ export const signs = {
   bar: { ru: "Бар", uz: "Bar", en: "Bar" },
   entrance: { ru: "Вход", uz: "Kirish", en: "Entrance" },
   up: { ru: "2 этаж", uz: "2-qavat", en: "2nd floor" },
+  busy: { ru: "Занят", uz: "Band", en: "Taken" },
+  soon: { ru: "Скоро", uz: "Tez orada", en: "Soon" },
+  closed: { ru: "Закрыт", uz: "Yopiq", en: "Closed" },
   down: { ru: "1 этаж", uz: "1-qavat", en: "1st floor" },
 } satisfies Record<string, Text>;
 
