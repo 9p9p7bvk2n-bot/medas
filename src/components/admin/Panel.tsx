@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { restaurant } from "@content/restaurant";
 import type { Floor } from "@content/tables";
 import { panelDate } from "@/i18n/format";
 import { holding, type AdminBooking, type AdminDay, type Status } from "@/lib/admin";
@@ -70,7 +71,7 @@ export function Panel({ login, floors, hours, settings }: { login: string; floor
 
   const freshCount = fresh.length;
   useEffect(() => {
-    document.title = freshCount ? `(${freshCount}) Новая бронь · Medas` : "Medas · Панель";
+    document.title = freshCount ? `(${freshCount}) Новая бронь · ${restaurant.name.ru}` : `${restaurant.name.ru} · Панель`;
   }, [freshCount]);
 
   const say = (text: string, bad = false) => setNote({ text, bad });
@@ -136,7 +137,7 @@ export function Panel({ login, floors, hours, settings }: { login: string; floor
     <>
       <header className="sticky top-0 z-10 border-b border-line bg-ink">
         <div className="wrap flex flex-wrap items-center gap-x-2 sm:gap-x-6">
-          <span className="hidden font-display text-3xl text-gold-light sm:block">Medas</span>
+          <span className="hidden font-display text-3xl text-gold-light lg:block">{restaurant.name.ru}</span>
           <nav aria-label="Разделы" className="flex">
             {tabs.map(([id, text]) => (
               <button key={id} type="button" aria-current={tab === id ? "page" : undefined} onClick={() => { setTab(id); setNote(null); }} className={`min-h-14 border-b-2 px-3 sm:px-4 ${tab === id ? "border-gold text-gold-light" : "border-transparent text-mist hover:text-ivory"}`}>
@@ -179,7 +180,7 @@ export function Panel({ login, floors, hours, settings }: { login: string; floor
       )}
 
       <main className="wrap pt-6 pb-24">
-        <h1 className="sr-only">Панель администратора Medas</h1>
+        <h1 className="sr-only">Панель администратора {restaurant.name.ru}</h1>
         {tab !== "settings" && (
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <DayPicker id="day" date={shown} today={day.date} onPick={pickDate} />

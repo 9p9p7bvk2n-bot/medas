@@ -2,7 +2,7 @@ import type { Marked, Text } from "./types";
 
 /** Название, адрес, телефон и часы работы. */
 export const restaurant = {
-  name: { ru: "Medas", uz: "Medas", en: "Medas" } satisfies Text,
+  name: { ru: "Medas Palace", uz: "Medas Palace", en: "Medas Palace" } satisfies Text,
   city: { ru: "Ташкент", uz: "Toshkent", en: "Tashkent" } satisfies Text,
 
   address: {

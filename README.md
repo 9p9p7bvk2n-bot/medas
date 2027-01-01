@@ -1,4 +1,4 @@
-# Medas: сайт ресторана
+# Medas Palace: сайт ресторана
 
 - **Заменить примеры** (меню, цены, фото, столики, адрес): папка [`content`](content/README.md).
 - **Посмотреть сайт:** `npm run build && npm start`, затем http://localhost:3000

@@ -86,4 +86,4 @@ export function checkTotp(secret: string, code: string, at: number): number | nu
 }
 
 export const totpLink = (secret: string, login: string) =>
-  `otpauth://totp/${encodeURIComponent(`Medas:${login}`)}?secret=${secret}&issuer=Medas&algorithm=SHA1&digits=6&period=30`;
+  `otpauth://totp/${encodeURIComponent(`Medas Palace:${login}`)}?secret=${secret}&issuer=${encodeURIComponent("Medas Palace")}&algorithm=SHA1&digits=6&period=30`;

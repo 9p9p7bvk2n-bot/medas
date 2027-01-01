@@ -32,7 +32,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, { auth: { persistSess
 const staff = await db.from("staff").select("id, login, role").order("id");
 if (staff.error) stop(`База не готова: ${staff.error.message}\nСначала выполните в Supabase файл supabase/migrations/20270101000002_admin.sql.`);
 
-console.log("\nMedas: доступ в панель администратора\n");
+console.log("\nMedas Palace: доступ в панель администратора\n");
 if (staff.data.length) console.log(`Уже есть: ${staff.data.map((s) => `${s.login} (${s.role === "owner" ? "владелец" : "администратор"})`).join(", ")}\n`);
 
 let login;

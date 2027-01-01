@@ -1,3 +1,4 @@
+import { restaurant } from "./restaurant";
 import type { Marked, Text } from "./types";
 
 /**
@@ -11,9 +12,9 @@ export const privacy: Marked & { parts: { title: Text; text: Text }[] } = {
     {
       title: { ru: "Кто отвечает за данные", uz: "Maʼlumotlar uchun kim javob beradi", en: "Who is responsible for your data" },
       text: {
-        ru: "Ресторан Medas. Здесь нужно указать полное название компании, адрес и контакт для вопросов о данных.",
-        uz: "Medas restorani. Bu yerda kompaniyaning toʻliq nomi, manzili va maʼlumotlar boʻyicha aloqa koʻrsatiladi.",
-        en: "Medas restaurant. The full company name, address and a contact for data questions go here.",
+        ru: `Ресторан ${restaurant.name.ru}. Здесь нужно указать полное название компании, адрес и контакт для вопросов о данных.`,
+        uz: `${restaurant.name.uz} restorani. Bu yerda kompaniyaning toʻliq nomi, manzili va maʼlumotlar boʻyicha aloqa koʻrsatiladi.`,
+        en: `${restaurant.name.en} restaurant. The full company name, address and a contact for data questions go here.`,
       },
     },
     {

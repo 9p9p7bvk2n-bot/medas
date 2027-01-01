@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { restaurant } from "@content/restaurant";
 import { fonts } from "../fonts";
 import "../globals.css";
 
 export const viewport: Viewport = { themeColor: "#0c1210", viewportFit: "cover" };
-export const metadata: Metadata = { title: "Medas · Панель", robots: { index: false, follow: false }, referrer: "same-origin" };
+export const metadata: Metadata = { title: `${restaurant.name.ru} · Панель`, robots: { index: false, follow: false }, referrer: "same-origin" };
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
