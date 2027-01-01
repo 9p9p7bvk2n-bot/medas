@@ -4,12 +4,6 @@ import { ru, type Dictionary } from "./ru";
 import { uz } from "./uz";
 
 export const defaultLang: Lang = "ru";
-export const sections = ["menu", "booking", "about", "contacts", "privacy"] as const;
-export type Section = (typeof sections)[number];
-
-/** Разделы, которые ещё не сделаны. */
-export const soonSections = ["about", "contacts", "privacy"] as const satisfies readonly Section[];
-
 const dictionaries: Record<Lang, Dictionary> = { ru, uz, en };
 
 export function isLang(value: string | undefined): value is Lang {
@@ -18,4 +12,9 @@ export function isLang(value: string | undefined): value is Lang {
 
 export function dict(lang: Lang): Dictionary {
   return dictionaries[lang];
+}
+
+/** Подставляет значения: fill("Стол {n}", { n: 5 }) */
+export function fill(text: string, values: Record<string, string | number>): string {
+  return text.replace(/\{(\w+)\}/g, (whole, key) => String(values[key] ?? whole));
 }

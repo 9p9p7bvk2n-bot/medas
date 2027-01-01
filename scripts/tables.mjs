@@ -1,0 +1,32 @@
+// Отправляет столы из content/tables.ts в базу. Запуск: npm run tables
+import { createClient } from "@supabase/supabase-js";
+import { floors, tables } from "../content/tables.ts";
+
+const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
+if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
+  console.error("В файле .env нет SUPABASE_URL или SUPABASE_SECRET_KEY.");
+  process.exit(1);
+}
+const bad = tables.find((t) => !Number.isInteger(t.seats) || t.seats < 1 || t.seats > 12);
+if (bad) {
+  console.error(`Стол ${bad.id}: число мест должно быть от 1 до 12, сейчас ${bad.seats}.`);
+  process.exit(1);
+}
+
+const db = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const vip = new Map(floors.map((f) => [f.id, f.vip]));
+const updated_at = new Date().toISOString();
+const rows = tables.map((t) => ({ id: t.id, floor: t.floor, vip: vip.get(t.floor), seats: t.seats, x: t.x, y: t.y, active: true, updated_at }));
+
+const saved = await db.from("dining_tables").upsert(rows);
+if (saved.error) {
+  console.error("База не приняла столы:", saved.error.message);
+  process.exit(1);
+}
+// Столы, которых больше нет в файле, не удаляем, а выключаем: на них могут быть брони.
+const off = await db.from("dining_tables").update({ active: false, updated_at }).not("id", "in", `(${rows.map((r) => r.id).join(",")})`).eq("active", true).select("id");
+if (off.error) {
+  console.error("Не получилось выключить лишние столы:", off.error.message);
+  process.exit(1);
+}
+console.log(`В базе ${rows.length} столов, мест ${rows.reduce((sum, r) => sum + r.seats, 0)}, выключено ${off.data.length}.`);

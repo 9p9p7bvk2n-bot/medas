@@ -11,7 +11,7 @@ export default async function NotFound() {
       <h1 className="h-section">{t.notFound.title}</h1>
       <p className="mt-4 text-mist">{t.notFound.text}</p>
       <ButtonLink href={`/${lang}`} kind="line" className="mt-8">
-        {t.soon.back}
+        {t.ticket.home}
       </ButtonLink>
     </section>
   );

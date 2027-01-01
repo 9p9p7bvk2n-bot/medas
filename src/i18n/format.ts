@@ -1,4 +1,5 @@
 import type { Lang } from "@content/types";
+import { weekday } from "@/lib/time";
 
 const currency: Record<Lang, string> = { ru: "сум", uz: "soʻm", en: "UZS" };
 
@@ -14,4 +15,27 @@ export function tableCount(count: number, lang: Lang): string {
   if (lang === "en") return `${count} ${count === 1 ? "table" : "tables"}`;
   const form = new Intl.PluralRules("ru").select(count);
   return `${count} ${form === "one" ? "стол" : form === "few" ? "стола" : "столов"}`;
+}
+
+const weekdays: Record<Lang, string[]> = {
+  ru: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"],
+  uz: ["Yak", "Du", "Se", "Chor", "Pay", "Ju", "Shan"],
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+};
+const months: Record<Lang, string[]> = {
+  ru: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
+  uz: ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"],
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+};
+
+/** «2027-01-02» → { weekday: "Сб", day: 2, month: "января" } */
+export function dateParts(date: string, lang: Lang) {
+  const [, m, d] = date.split("-").map(Number);
+  return { weekday: weekdays[lang][weekday(date)], day: d, month: months[lang][m - 1] };
+}
+
+/** Сб, 2 января · Shan, 2-yanvar · Sat, 2 January */
+export function longDate(date: string, lang: Lang): string {
+  const p = dateParts(date, lang);
+  return `${p.weekday}, ${p.day}${lang === "uz" ? "-" : " "}${p.month}`;
 }

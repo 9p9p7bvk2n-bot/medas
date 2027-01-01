@@ -1,13 +1,15 @@
 import type { Lang } from "@content/types";
-import { floors, hall, tables } from "@content/tables";
+import { floors, hall } from "@content/tables";
 import { tableCount } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/ru";
+import { getTables } from "@/lib/server/tables";
 import { Example } from "./Example";
 import { FloorPlan } from "./FloorPlan";
 import { FloorTabs } from "./FloorTabs";
 
-/** Оба этажа с подписью, как читать схему. */
-export function Hall({ lang, t }: { lang: Lang; t: Dictionary }) {
+/** Схема обоих этажей для просмотра. */
+export async function Hall({ lang, t }: { lang: Lang; t: Dictionary }) {
+  const tables = await getTables();
   return (
     <div className="mx-auto w-full max-w-md">
       <FloorTabs
@@ -16,7 +18,7 @@ export function Hall({ lang, t }: { lang: Lang; t: Dictionary }) {
           id: f.id,
           name: f.name[lang],
           note: tableCount(tables.filter((x) => x.floor === f.id).length, lang),
-          plan: <FloorPlan floor={f} lang={lang} label={t.hall.label} />,
+          plan: <FloorPlan floor={f} tables={tables} lang={lang} label={t.hall.label} />,
         }))}
       />
       <p className="mt-3 text-base leading-snug text-mist">{t.hall.legend}</p>

@@ -1,7 +1,7 @@
 // Показывает, какие данные на сайте всё ещё примеры.
 import { readFileSync } from "node:fs";
 
-const files = ["restaurant.ts", "menu.ts", "tables.ts", "places.ts"];
+const files = ["restaurant.ts", "menu.ts", "tables.ts", "places.ts", "privacy.ts"];
 let total = 0;
 for (const file of files) {
   const text = readFileSync(new URL(`../content/${file}`, import.meta.url), "utf8");

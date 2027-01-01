@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { langs, type Lang } from "@content/types";
 
 const short: Record<Lang, string> = { ru: "РУ", uz: "OʻZ", en: "EN" };
@@ -11,8 +12,22 @@ function remember(lang: Lang) {
   document.cookie = `lang=${lang}; path=/; max-age=31536000; samesite=lax`;
 }
 
-export function LangSwitch({ lang, label }: { lang: Lang; label: string }) {
-  const rest = usePathname().split("/").slice(2).join("/");
+type Props = { lang: Lang; label: string };
+
+export function LangSwitch(props: Props) {
+  return (
+    <Suspense fallback={<Links {...props} rest="" />}>
+      <CurrentLinks {...props} />
+    </Suspense>
+  );
+}
+
+/** Переключает язык, оставляя гостя на той же странице. */
+function CurrentLinks(props: Props) {
+  return <Links {...props} rest={usePathname().split("/").slice(2).join("/")} />;
+}
+
+function Links({ lang, label, rest }: Props & { rest: string }) {
   return (
     <nav aria-label={label} className="-mr-2.5 flex text-sm">
       {langs.map((code) => (

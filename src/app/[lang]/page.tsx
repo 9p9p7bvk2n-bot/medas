@@ -1,31 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ComponentProps } from "react";
 import { dishes } from "@content/menu";
 import { places } from "@content/places";
 import { restaurant } from "@content/restaurant";
 import { Arch } from "@/components/Arch";
 import { ButtonLink, TextLink } from "@/components/Button";
+import { ContactDetails } from "@/components/ContactDetails";
 import { Example } from "@/components/Example";
 import { Hall } from "@/components/Hall";
 import { dict, isLang } from "@/i18n";
 import { price } from "@/i18n/format";
 
-/** Метка «Пример» отдельной строкой под данными. */
-function Note(props: ComponentProps<typeof Example>) {
-  return props.show ? (
-    <span className="mt-1 block">
-      <Example {...props} />
-    </span>
-  ) : null;
-}
-
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = dict(lang);
-  const { address, phone, hours, about } = restaurant;
+  const { about } = restaurant;
   const to = (section: string) => `/${lang}/${section}`;
 
   return (
@@ -119,35 +110,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       <section className="wrap py-20 lg:py-28">
         <h2 className="h-section reveal">{t.home.contactsTitle}</h2>
-        <dl className="mt-8 grid gap-x-10 lg:grid-cols-3">
-          <div className="border-t border-line py-5">
-            <dt className="text-sm text-mist">{t.home.address}</dt>
-            <dd className="mt-1 text-xl">
-              {restaurant.city[lang]}, {address.text[lang]}
-              <Note show={address.example} t={t} />
-            </dd>
-          </div>
-          <div className="border-t border-line py-5">
-            <dt className="text-sm text-mist">{t.home.phone}</dt>
-            <dd className="mt-1 text-xl">
-              {phone.example ? (
-                phone.text
-              ) : (
-                <a href={`tel:${phone.text.replace(/[^+\d]/g, "")}`} className="text-gold-light">
-                  {phone.text}
-                </a>
-              )}
-              <Note show={phone.example} t={t} />
-            </dd>
-          </div>
-          <div className="border-t border-line py-5">
-            <dt className="text-sm text-mist">{t.home.hours}</dt>
-            <dd className="mt-1 text-xl">
-              {hours.open}–{hours.close}, {t.home.everyDay}
-              <Note show={hours.example} t={t} />
-            </dd>
-          </div>
-        </dl>
+        <ContactDetails lang={lang} t={t} />
       </section>
     </>
   );

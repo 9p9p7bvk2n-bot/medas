@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, type ReactNode } from "react";
+import { Suspense, useRef, type ReactNode } from "react";
 import type { Lang } from "@content/types";
 import type { Dictionary } from "@/i18n/ru";
 
@@ -24,10 +24,24 @@ function Icon({ children }: { children: ReactNode }) {
 
 const item = "flex min-h-17 flex-col items-center justify-center gap-1 text-xs transition-colors duration-300";
 
+type Props = { lang: Lang; nav: Dictionary["nav"] };
+
 /** Нижняя панель для телефона: всё главное под большим пальцем. */
-export function BottomBar({ lang, nav }: { lang: Lang; nav: Dictionary["nav"] }) {
+export function BottomBar(props: Props) {
+  // Пока адрес страницы неизвестен (личная ссылка на бронь), показываем ту же панель без отметки раздела.
+  return (
+    <Suspense fallback={<Bar {...props} />}>
+      <CurrentBar {...props} />
+    </Suspense>
+  );
+}
+
+function CurrentBar(props: Props) {
+  return <Bar {...props} current={usePathname().split("/")[2] ?? "home"} />;
+}
+
+function Bar({ lang, nav, current }: Props & { current?: string }) {
   const sheet = useRef<HTMLDialogElement>(null);
-  const current = usePathname().split("/")[2] ?? "home";
   const tabs = ["home", "menu", "booking", "contacts"] as const;
   const inSheet = ["about", "privacy"] as const;
   const close = () => sheet.current?.close();
