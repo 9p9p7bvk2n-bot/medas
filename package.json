@@ -11,6 +11,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test 'src/**/*.test.ts'",
     "tables": "node --env-file=.env scripts/tables.mjs",
+    "show": "bash scripts/share.sh show",
+    "hide": "bash scripts/share.sh hide",
     "admin": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env scripts/admin.mjs"
   },
   "dependencies": {

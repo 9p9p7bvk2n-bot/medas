@@ -43,6 +43,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Пока на сайте примеры, поисковики не должны его показывать. Убрать перед открытием ресторана,
+      // вместе с robots в src/app/[lang]/layout.tsx.
+      { source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       // Панель не показывают поисковики и не запоминает браузер.
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "private, no-store" }] },
     ];
