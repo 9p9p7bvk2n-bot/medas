@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useRef, type ReactNode } from "react";
 import type { Lang } from "@content/types";
 import type { Dictionary } from "@/i18n/ru";
+import { CartCount, type Prices } from "./CartCount";
 
 const icons = {
   home: <path d="M4 20V11.5C4 9 8.5 8 12 4c3.5 4 8 5 8 7.5V20h-5.5v-5h-5v5z" />,
@@ -25,7 +26,7 @@ function Icon({ children }: { children: ReactNode }) {
 const item = "flex min-h-17 flex-col items-center justify-center gap-1 text-xs transition-colors duration-300";
 
 /** Нижняя панель для телефона: всё главное под большим пальцем. */
-export function BottomBar({ lang, nav }: { lang: Lang; nav: Dictionary["nav"] }) {
+export function BottomBar({ lang, nav, prices }: { lang: Lang; nav: Dictionary["nav"]; prices: Prices }) {
   const sheet = useRef<HTMLDialogElement>(null);
   const current = usePathname().split("/")[2] ?? "home";
   const tabs = ["home", "menu", "booking", "cart"] as const;
@@ -43,7 +44,10 @@ export function BottomBar({ lang, nav }: { lang: Lang; nav: Dictionary["nav"] })
               aria-current={current === id ? "page" : undefined}
               className={`${item} ${current === id ? "text-gold-light" : "text-mist"}`}
             >
-              <Icon>{icons[id]}</Icon>
+              <span className="relative">
+                <Icon>{icons[id]}</Icon>
+                {id === "cart" && <CartCount prices={prices} className="absolute -top-1.5 left-4" />}
+              </span>
               {nav[id]}
             </Link>
           ))}

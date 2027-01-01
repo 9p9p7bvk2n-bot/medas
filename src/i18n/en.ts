@@ -4,7 +4,6 @@ export const en: Dictionary = {
   langName: "English",
   demo: "Demo: menu, prices, photos and contacts are examples",
   example: "Example",
-  currency: "UZS",
   nav: {
     home: "Home",
     menu: "Menu",
@@ -43,6 +42,24 @@ export const en: Dictionary = {
     phone: "Phone",
     hours: "Hours",
     everyDay: "every day",
+  },
+  menu: {
+    description: "Dishes, ingredients and prices. Add what you like to the cart.",
+    sections: "Menu sections",
+    contents: "Ingredients",
+    add: "Add to cart",
+    more: "Add one more",
+    less: "Remove one",
+  },
+  cart: {
+    empty: "Nothing here yet",
+    emptyText: "Have a look at the menu: the dishes you pick will show up here.",
+    each: "per portion",
+    remove: "Remove",
+    total: "Total",
+    deliveryNote: "Delivery is calculated at checkout. Pickup is free.",
+    checkout: "Place the order",
+    checkoutSoon: "Checkout arrives in the next part of the work.",
   },
   soon: {
     title: "This section is on its way",

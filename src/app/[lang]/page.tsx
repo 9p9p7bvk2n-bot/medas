@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ComponentProps } from "react";
 import { dishes } from "@content/menu";
@@ -9,7 +10,8 @@ import { Arch } from "@/components/Arch";
 import { ButtonLink, TextLink } from "@/components/Button";
 import { Example } from "@/components/Example";
 import { FloorPlan } from "@/components/FloorPlan";
-import { dict, isLang, price } from "@/i18n";
+import { dict, isLang } from "@/i18n";
+import { price } from "@/i18n/format";
 
 /** Метка «Пример» отдельной строкой под данными. */
 function Note(props: ComponentProps<typeof Example>) {
@@ -84,13 +86,15 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             .sort((a, b) => a.onHome! - b.onHome!)
             .map((d) => (
               <li key={d.id} className="w-[74vw] max-w-72 shrink-0 snap-start lg:w-auto">
+                <Link href={`${to("menu")}#${d.id}`} className="group block">
                 <div className="relative aspect-[4/5] overflow-hidden bg-night">
-                  <Image src={d.photo} alt={d.name[lang]} fill sizes="(width >= 64rem) 15rem, 74vw" className="object-cover" />
+                  <Image src={d.photo} alt={d.name[lang]} fill sizes="(width >= 64rem) 15rem, 74vw" className="object-cover transition-transform duration-700 ease-calm group-hover:scale-[1.03]" />
                   <Example show={d.example} t={t} className="absolute top-3 left-3" />
                 </div>
                 <h3 className="mt-4 text-2xl leading-tight">{d.name[lang]}</h3>
                 <p className="mt-1 text-base leading-snug text-mist">{d.about[lang]}</p>
                 <p className="mt-2 text-gold-light">{price(d.price, lang)}</p>
+                </Link>
               </li>
             ))}
         </ul>

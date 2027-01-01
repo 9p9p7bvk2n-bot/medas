@@ -91,6 +91,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
   .settle {
     animation: settle 7s var(--ease-calm) both;
   }

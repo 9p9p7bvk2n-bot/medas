@@ -4,7 +4,6 @@ export const uz: Dictionary = {
   langName: "Oʻzbekcha",
   demo: "Demo: menyu, narxlar, rasmlar va aloqa hozircha namuna",
   example: "Namuna",
-  currency: "soʻm",
   nav: {
     home: "Bosh sahifa",
     menu: "Menyu",
@@ -43,6 +42,24 @@ export const uz: Dictionary = {
     phone: "Telefon",
     hours: "Ish vaqti",
     everyDay: "har kuni",
+  },
+  menu: {
+    description: "Taomlar, tarkibi va narxlari. Yoqqanini savatga qoʻshing.",
+    sections: "Menyu boʻlimlari",
+    contents: "Tarkibi",
+    add: "Savatga",
+    more: "Yana qoʻshish",
+    less: "Bittasini olib tashlash",
+  },
+  cart: {
+    empty: "Hozircha boʻsh",
+    emptyText: "Menyuga qarang: tanlangan taomlar shu yerda koʻrinadi.",
+    each: "bir porsiya",
+    remove: "Olib tashlash",
+    total: "Jami",
+    deliveryNote: "Yetkazib berish narxi rasmiylashtirishda hisoblanadi. Olib ketish bepul.",
+    checkout: "Buyurtma berish",
+    checkoutSoon: "Buyurtmani rasmiylashtirish ishning keyingi qismida yoqiladi.",
   },
   soon: {
     title: "Boʻlim tayyorlanmoqda",

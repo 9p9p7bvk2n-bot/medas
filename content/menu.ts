@@ -1,16 +1,15 @@
 import type { StaticImageData } from "next/image";
 import type { Marked, Text } from "./types";
-import bulyon from "./photos/bulyon.jpg";
 import chay from "./photos/chay.jpg";
 import chizkeyk from "./photos/chizkeyk.jpg";
 import govyadinaOvoschi from "./photos/govyadina-ovoschi.jpg";
 import govyadinaPerec from "./photos/govyadina-perec.jpg";
-import kofe from "./photos/kofe.jpg";
+import kapuchino from "./photos/kapuchino.jpg";
 import kuricaOvoschi from "./photos/kurica-ovoschi.jpg";
 import lososGril from "./photos/losos-gril.jpg";
 import malina from "./photos/malina.jpg";
 import plov from "./photos/plov.jpg";
-import shashlyk from "./photos/shashlyk.jpg";
+import salatKurica from "./photos/salat-kurica.jpg";
 import shokolad from "./photos/shokolad.jpg";
 import steykLuk from "./photos/steyk-luk.jpg";
 import supTykva from "./photos/sup-tykva.jpg";
@@ -52,13 +51,13 @@ export const dishes: Dish[] = [
     id: "pumpkin-soup", category: "starters", photo: supTykva, price: 52000, example: true, onHome: 4,
     name: { ru: "Крем-суп из тыквы", uz: "Qovoqli krem-shoʻrva", en: "Pumpkin cream soup" },
     about: { ru: "Густой, с тыквенными семечками", uz: "Quyuq, qovoq urugʻi bilan", en: "Thick and smooth, with pumpkin seeds" },
-    contents: { ru: "тыква, сливки, лук, тыквенные семечки", uz: "qovoq, qaymoq, piyoz, qovoq urugʻi", en: "pumpkin, cream, onion, pumpkin seeds" },
+    contents: { ru: "тыква, сливки, сыр, тыквенные семечки", uz: "qovoq, qaymoq, pishloq, qovoq urugʻi", en: "pumpkin, cream, cheese, pumpkin seeds" },
   },
   {
-    id: "broth", category: "starters", photo: bulyon, price: 48000, example: true,
-    name: { ru: "Бульон с фрикадельками", uz: "Frikadelkali bulyon", en: "Broth with meatballs" },
-    about: { ru: "Прозрачный бульон со свежей зеленью", uz: "Yangi koʻkatli tiniq bulyon", en: "Clear broth with fresh herbs" },
-    contents: { ru: "бульон, мясо, яйцо, зелень", uz: "bulyon, goʻsht, tuxum, koʻkatlar", en: "broth, meat, egg, herbs" },
+    id: "chicken-salad", category: "starters", photo: salatKurica, price: 64000, example: true,
+    name: { ru: "Салат с курицей и яйцом", uz: "Tovuq va tuxumli salat", en: "Chicken and egg salad" },
+    about: { ru: "Хрустящая курица на свежих листьях", uz: "Yangi barglar ustida qarsildoq tovuq", en: "Crisp chicken on fresh leaves" },
+    contents: { ru: "курица, яйцо, листья салата, соус", uz: "tovuq, tuxum, salat bargi, qayla", en: "chicken, egg, lettuce, dressing" },
   },
   {
     id: "plov", category: "mains", photo: plov, price: 95000, example: true, onHome: 1,
@@ -79,27 +78,21 @@ export const dishes: Dish[] = [
     contents: { ru: "говядина, лук, мясной соус", uz: "mol goʻshti, piyoz, goʻshtli qayla", en: "beef, onion, meat sauce" },
   },
   {
-    id: "salmon-grill", category: "mains", photo: lososGril, price: 185000, example: true,
-    name: { ru: "Лосось на гриле", uz: "Grilda losos", en: "Grilled salmon" },
-    about: { ru: "С салатом и лимоном", uz: "Salat va limon bilan", en: "With salad and lemon" },
-    contents: { ru: "лосось, салат, томаты, лимон", uz: "losos, salat, pomidor, limon", en: "salmon, lettuce, tomato, lemon" },
+    id: "salmon", category: "mains", photo: lososGril, price: 185000, example: true,
+    name: { ru: "Лосось с овощами", uz: "Sabzavotli losos", en: "Salmon with vegetables" },
+    about: { ru: "С румяной корочкой, на тёмном соусе", uz: "Qizargan qobiqli, toʻq qayla ustida", en: "Golden crust, dark sauce" },
+    contents: { ru: "лосось, кабачок, морковь, шпинат, соус", uz: "losos, qovoqcha, sabzi, ismaloq, qayla", en: "salmon, zucchini, carrot, spinach, sauce" },
   },
   {
-    id: "lamb-shashlik", category: "grill", photo: shashlyk, price: 68000, example: true, onHome: 3,
-    name: { ru: "Шашлык с луком", uz: "Piyozli shashlik", en: "Shashlik with onion" },
-    about: { ru: "С углей, с золотистым луком", uz: "Choʻgʻda, tillarang piyoz bilan", en: "Off the coals, with golden onion" },
-    contents: { ru: "мясо, лук, специи", uz: "goʻsht, piyoz, ziravorlar", en: "meat, onion, spices" },
-  },
-  {
-    id: "beef-skewers", category: "grill", photo: govyadinaPerec, price: 76000, example: true,
-    name: { ru: "Говядина с перцем", uz: "Bulgʻor qalampirli mol goʻshti", en: "Beef and pepper skewers" },
-    about: { ru: "Сочные куски со сладким перцем", uz: "Shirin qalampirli sersuv goʻsht", en: "Juicy cuts with sweet pepper" },
+    id: "beef-skewers", category: "grill", photo: govyadinaPerec, price: 76000, example: true, onHome: 3,
+    name: { ru: "Шашлык из говядины", uz: "Mol goʻshti shashligi", en: "Beef shashlik" },
+    about: { ru: "С углей, со сладким перцем", uz: "Choʻgʻda, bulgʻor qalampiri bilan", en: "Off the coals, with sweet pepper" },
     contents: { ru: "говядина, сладкий перец, красный лук", uz: "mol goʻshti, bulgʻor qalampiri, qizil piyoz", en: "beef, sweet pepper, red onion" },
   },
   {
     id: "chicken-skewers", category: "grill", photo: kuricaOvoschi, price: 59000, example: true,
-    name: { ru: "Курица с овощами", uz: "Sabzavotli tovuq", en: "Chicken and vegetable skewers" },
-    about: { ru: "На шпажках, с дымком", uz: "Sixchada, tutun hidi bilan", en: "On skewers, lightly smoked" },
+    name: { ru: "Шашлык из курицы", uz: "Tovuq shashligi", en: "Chicken shashlik" },
+    about: { ru: "С овощами, с дымком", uz: "Sabzavotlar bilan, tutun hidli", en: "With vegetables, lightly smoked" },
     contents: { ru: "курица, сладкий перец, лук", uz: "tovuq, bulgʻor qalampiri, piyoz", en: "chicken, sweet pepper, onion" },
   },
   {
@@ -133,9 +126,9 @@ export const dishes: Dish[] = [
     contents: { ru: "чёрный чай, лимон", uz: "qora choy, limon", en: "black tea, lemon" },
   },
   {
-    id: "coffee", category: "drinks", photo: kofe, price: 26000, example: true,
-    name: { ru: "Чёрный кофе", uz: "Qora qahva", en: "Black coffee" },
-    about: { ru: "Без сахара", uz: "Shakarsiz", en: "No sugar" },
-    contents: { ru: "кофе, вода", uz: "qahva, suv", en: "coffee, water" },
+    id: "cappuccino", category: "drinks", photo: kapuchino, price: 32000, example: true,
+    name: { ru: "Капучино", uz: "Kapuchino", en: "Cappuccino" },
+    about: { ru: "С плотной молочной пеной", uz: "Quyuq sutli koʻpik bilan", en: "With dense milk foam" },
+    contents: { ru: "эспрессо, молоко", uz: "espresso, sut", en: "espresso, milk" },
   },
 ];

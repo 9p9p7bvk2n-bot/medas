@@ -3,6 +3,7 @@ import { Forum, Golos_Text } from "next/font/google";
 import { notFound } from "next/navigation";
 import { langs } from "@content/types";
 import { restaurant } from "@content/restaurant";
+import { priceList } from "@/lib/menu";
 import { ArchDefs } from "@/components/Arch";
 import { BottomBar } from "@/components/BottomBar";
 import { Footer } from "@/components/Footer";
@@ -36,17 +37,18 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = dict(lang);
+  const prices = priceList();
   return (
-    <html lang={lang} className={`${forum.variable} ${golos.variable} antialiased`}>
+    <html lang={lang} data-scroll-behavior="smooth" className={`${forum.variable} ${golos.variable} antialiased`}>
       <body className="pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
         <ArchDefs />
         <p className="bg-garnet-deep px-4 py-2 text-center text-sm leading-snug text-garnet">{t.demo}</p>
         <div className="relative">
-          <Header lang={lang} t={t} />
+          <Header lang={lang} t={t} prices={prices} />
           <main>{children}</main>
         </div>
         <Footer lang={lang} t={t} />
-        <BottomBar lang={lang} nav={t.nav} />
+        <BottomBar lang={lang} nav={t.nav} prices={prices} />
       </body>
     </html>
   );

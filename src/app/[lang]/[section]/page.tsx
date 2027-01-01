@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
-import { dict, isLang, sections, type Section } from "@/i18n";
+import { dict, isLang, soonSections, type Section } from "@/i18n";
 
-const isSection = (v: string): v is Section => (sections as readonly string[]).includes(v);
+const isSection = (v: string): v is Section => (soonSections as readonly string[]).includes(v);
 
 export function generateStaticParams() {
-  return sections.map((section) => ({ section }));
+  return soonSections.map((section) => ({ section }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/[section]">): Promise<Metadata> {
