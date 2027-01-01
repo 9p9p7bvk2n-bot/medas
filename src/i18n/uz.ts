@@ -41,7 +41,7 @@ export const uz: Dictionary = {
   },
   hall: {
     label: "Zal sxemasi",
-    legend: "Raqamlar: stol raqami. Nuqtalar: mehmonlar uchun oʻrinlar.",
+    legend: "Raqamlar: stol raqami. Nechta stul va divan oʻrni chizilgan boʻlsa, shuncha mehmon sigʻadi.",
   },
   booking: {
     intro: "Yuborganingizdan soʻng stol ikki soatga sizniki boʻladi.",
@@ -56,6 +56,12 @@ export const uz: Dictionary = {
     table: "Stol",
     freeCount: "boʻsh: {n}",
     needTime: "Avval vaqtni tanlang, shunda sxemada boʻsh stollar koʻrinadi.",
+    tap: "Stol haqida bilish va uni tanlash uchun ustiga bosing.",
+    pick: "Shu stolni tanlash",
+    drop: "Tanlovni bekor qilish",
+    seats: "Oʻrinlar: {seats}",
+    close: "Yopish",
+    mine: "Bu stol tanlandi",
     gone: "{n}-stol bu vaqtga toʻgʻri kelmaydi. Boshqasini tanlang.",
     chosen: "{n}-stol, {floor}, oʻrinlar: {seats}",
     free: "Boʻsh",

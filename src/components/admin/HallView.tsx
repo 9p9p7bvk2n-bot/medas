@@ -1,18 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { planWidth, type Floor } from "@content/tables";
-import { TableShape, type TableState as Look } from "@/components/FloorPlan";
+import { places, zones, type Floor } from "@content/tables";
+import { FloorPlan, TableShape, type TableState as Look } from "@/components/FloorPlan";
 import { FloorTabs } from "@/components/FloorTabs";
 import { panelDate } from "@/i18n/format";
 import { holding, tableStateAt, type AdminBooking, type AdminDay, type AdminTable, type TableState } from "@/lib/admin";
 import { bookingMinutes, type Hours } from "@/lib/booking";
-import { tableSize } from "@/lib/hall";
 import { saveTable } from "@/lib/server/admin";
 import { formatTime, parseTime } from "@/lib/time";
 import { button, guestCount, problems, statusText, toLogin } from "./ui";
 
-const look: Record<TableState, Look> = { free: "free", occupied: "picked", soon: "soon", closed: "busy" };
+const look: Record<TableState, Look> = { free: "free", occupied: "taken", soon: "soon", closed: "busy" };
 const stateText: Record<TableState, string> = { free: "Свободен", occupied: "Занят", soon: "Скоро придут", closed: "Закрыт" };
 
 /** Каждые полчаса от открытия до закрытия. */
@@ -74,35 +73,21 @@ export function HallView({ day, floors, hours, onOpen, onAdd, onChanged, say }: 
               name: f.name.ru,
               note: `занято ${own.filter((t) => stateOf(t) === "occupied").length} из ${own.length}`,
               plan: (
-                <svg viewBox={`0 0 ${planWidth} ${f.height}`} role="group" aria-label={`Схема зала: ${f.name.ru}`} className="block w-full select-none">
-                  <rect x="0.5" y="0.5" width={planWidth - 1} height={f.height - 1} rx="2" className="fill-night stroke-line" />
-                  {own.map((t) => {
-                    const hit = Math.max(78, tableSize(t).w + 12);
-                    const pick = () => setTableId(t.id === tableId ? null : t.id);
-                    return (
-                      <g
-                        key={t.id}
-                        role="button"
-                        tabIndex={0}
-                        data-table={t.id}
-                        data-state={stateOf(t)}
-                        aria-pressed={t.id === tableId}
-                        aria-label={`Стол ${t.id}, мест: ${t.seats}. ${stateText[stateOf(t)]}`}
-                        onClick={pick}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            pick();
-                          }
-                        }}
-                        className="group cursor-pointer outline-none"
-                      >
-                        <rect x={t.x - hit / 2} y={t.y - 37} width={hit} height="74" rx="4" className={`fill-transparent group-focus-visible:stroke-gold-light ${t.id === tableId ? "stroke-gold-light" : "stroke-transparent"}`} />
-                        <TableShape table={t} state={look[stateOf(t)]} vip={f.vip} />
-                      </g>
-                    );
-                  })}
-                </svg>
+                <FloorPlan
+                  calm
+                  floor={f}
+                  tables={day.tables}
+                  lang="ru"
+                  label="Схема зала"
+                  choice={{
+                    all: true,
+                    aimed: tableId,
+                    state: (t) => look[stateOf(t as AdminTable)],
+                    name: (t) => stateOf(t as AdminTable),
+                    describe: (t) => `Стол ${t.id}, мест: ${t.seats}. ${stateText[stateOf(t as AdminTable)]}`,
+                    onPick: (t) => setTableId(t.id === tableId ? null : t.id),
+                  }}
+                />
               ),
             };
           })}
@@ -110,8 +95,8 @@ export function HallView({ day, floors, hours, onOpen, onAdd, onChanged, say }: 
         <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-base text-mist">
           {(["free", "occupied", "soon", "closed"] as const).map((state) => (
             <li key={state} className="flex items-center gap-2">
-              <svg viewBox="0 0 56 36" className="h-8 w-12 shrink-0" aria-hidden="true">
-                <TableShape table={{ seats: 2, x: 28, y: 18 }} state={look[state]} vip={false} />
+              <svg viewBox="-30 -18 60 36" className="h-9 w-15 shrink-0" aria-hidden="true">
+                <TableShape seats={2} state={look[state]} />
               </svg>
               {stateText[state]}
             </li>
@@ -165,7 +150,8 @@ function Card({ table, state, day, floors, at, onOpen, onAdd, onChanged, say }: 
     <section ref={card} aria-label={`Стол ${table.id}`} className="border border-gold/60 bg-night p-5">
       <h2 className="text-3xl text-gold-light">Стол {table.id}</h2>
       <p className="text-mist">
-        {floors.find((f) => f.id === table.floor)?.name.ru}. {formatTime(at)}: {stateText[state].toLowerCase()}
+        {floors.find((f) => f.id === table.floor)?.name.ru}
+        {places[table.id] && `, ${zones[places[table.id].zone].ru.replace(/^./, (x) => x.toLowerCase())}`}. {formatTime(at)}: {stateText[state].toLowerCase()}
       </p>
 
       <h3 className="mt-5 text-xl">Брони на {panelDate(day.shown)}</h3>

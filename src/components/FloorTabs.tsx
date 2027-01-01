@@ -38,11 +38,20 @@ export function FloorTabs({ label, floors }: { label: string; floors: { id: numb
           </button>
         ))}
       </div>
-      {floors.map((f, i) => (
-        <div key={f.id} role="tabpanel" id={`${base}-panel-${f.id}`} aria-labelledby={`${base}-tab-${f.id}`} hidden={i !== active} className="pt-4">
-          {f.plan}
-        </div>
-      ))}
+      {/* Этажи лежат друг на друге: нижний уходит вниз, верхний опускается сверху, как при подъёме по лестнице. */}
+      <div className="grid pt-4">
+        {floors.map((f, i) => (
+          <div
+            key={f.id}
+            role="tabpanel"
+            id={`${base}-panel-${f.id}`}
+            aria-labelledby={`${base}-tab-${f.id}`}
+            className={`min-w-0 transition-[opacity,translate,scale,visibility] duration-500 ease-calm [grid-area:1/1] motion-reduce:transition-none ${i === active ? "" : `invisible scale-[0.97] opacity-0 ${i < active ? "translate-y-8" : "-translate-y-8"}`}`}
+          >
+            {f.plan}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

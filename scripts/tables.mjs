@@ -1,8 +1,9 @@
-// Отправляет расстановку столов из content/tables.ts в базу. Запуск: npm run tables
+// Отправляет список столов из content/tables.ts в базу. Запуск: npm run tables
+// Нужно, только если столов стало больше или меньше. Переставить стол на схеме можно без этого.
 // Число мест у столов, которые уже есть в базе, не трогает: его меняют в панели.
 // Чтобы вернуть число мест из файла: npm run tables -- --seats
 import { createClient } from "@supabase/supabase-js";
-import { floors, tables } from "../content/tables.ts";
+import { floors, places, tables } from "../content/tables.ts";
 
 const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
 if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
@@ -24,7 +25,7 @@ if (known.error) {
   process.exit(1);
 }
 const inBase = new Map(process.argv.includes("--seats") ? [] : known.data.map((t) => [t.id, t.seats]));
-const rows = tables.map((t) => ({ id: t.id, floor: t.floor, vip: vip.get(t.floor), seats: inBase.get(t.id) ?? t.seats, x: t.x, y: t.y, active: true, updated_at }));
+const rows = tables.map((t) => ({ id: t.id, floor: t.floor, vip: vip.get(t.floor), seats: inBase.get(t.id) ?? t.seats, x: places[t.id].x, y: places[t.id].y, active: true, updated_at }));
 
 const saved = await db.from("dining_tables").upsert(rows);
 if (saved.error) {

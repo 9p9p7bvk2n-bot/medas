@@ -29,7 +29,7 @@ test("сотрудник может записать гостя и на уже �
 });
 
 test("состояние стола на схеме", () => {
-  const table = { id: 1, floor: 1 as const, seats: 4, x: 0, y: 0, closed: false };
+  const table = { id: 1, floor: 1 as const, seats: 4, closed: false };
   const booking = (status: Status) => [{ table: 1, start: 19 * 60, status } as AdminBooking];
   const at = (time: number, status: Status = "confirmed") => tableStateAt(table, booking(status), time);
   assert.deepEqual([17 * 60, 17 * 60 + 1, 19 * 60, 20 * 60 + 59, 21 * 60].map((t) => at(t)), ["free", "soon", "occupied", "occupied", "free"]);

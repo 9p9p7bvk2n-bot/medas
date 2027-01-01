@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import type { Lang } from "@content/types";
-import type { Floor, Table } from "@content/tables";
+import { places, zones, type Floor, type Table } from "@content/tables";
 import { fill } from "@/i18n";
 import { dateParts, longDate } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/ru";
@@ -13,6 +13,7 @@ import { book } from "@/lib/server/book";
 import { addDays, formatTime } from "@/lib/time";
 import { FloorPlan, TableShape, type TableState } from "./FloorPlan";
 import { FloorTabs } from "./FloorTabs";
+import { TableCard } from "./TableCard";
 
 const refreshEvery = 60_000;
 const renewTicketAfter = 60 * 60_000;
@@ -60,6 +61,8 @@ export function BookingForm({ lang, t, tables, floors, hours, notes }: {
   const [time, setTime] = useState<number | null>(null);
   const [guests, setGuests] = useState(2);
   const [tableId, setTableId] = useState<number | null>(null);
+  // Стол, на который нажали: его карточка открыта, но сам он ещё не выбран.
+  const [aimed, setAimed] = useState<number | null>(null);
   const [problem, setProblem] = useState<Refusal | null>(null);
   const [sending, startSending] = useTransition();
   const lastRequest = useRef(0);
@@ -119,7 +122,7 @@ export function BookingForm({ lang, t, tables, floors, hours, notes }: {
   const biggest = Math.max(...tables.map((x) => x.seats));
   // Закрытый рестораном стол для гостя просто занят.
   const busyAt = (x: Table, at: number) => x.closed || (fresh && day.busy.some(([table, start]) => table === x.id && overlaps(start, at)));
-  const stateOf = (x: Table): Exclude<TableState, "soon"> =>
+  const stateOf = (x: Table): Exclude<TableState, "soon" | "taken"> =>
     x.seats < guests ? "small" : x.closed || (time !== null && busyAt(x, time)) ? "busy" : x.id === tableId ? "picked" : "free";
   // Прошедшие часы не показываем, полностью занятые перечёркиваем.
   const slots = daySlots(hours).filter((at) => !isPast(date, at, day)).map((at) => ({
@@ -130,7 +133,10 @@ export function BookingForm({ lang, t, tables, floors, hours, notes }: {
   const table = tables.find((x) => x.id === tableId);
   const tableOk = table && stateOf(table) === "picked";
   const floorName = (x: Table) => floors.find((f) => f.id === x.floor)!.name[lang];
-  const describe = (x: Table) => `${fill(t.chosen, { n: x.id, floor: floorName(x), seats: x.seats })}. ${t[stateOf(x)]}`;
+  const zoneOf = (x: Table) => (places[x.id] ? zones[places[x.id].zone][lang] : floorName(x));
+  const describe = (x: Table) => `${fill(t.chosen, { n: x.id, floor: floorName(x), seats: x.seats })}. ${t[stateOf(x)]}. ${zoneOf(x)}`;
+  const card = tables.find((x) => x.id === aimed);
+  const cardState = card && stateOf(card);
   const errorAt = (id: string) => (problem && place[problem] === id ? t.errors[problem] : undefined);
 
   function show(reason: Refusal) {
@@ -141,6 +147,19 @@ export function BookingForm({ lang, t, tables, floors, hours, notes }: {
       if (at === "name" || at === "phone" || at === "comment" || at === "consent") field?.focus();
       else document.getElementById(at === "form" ? "error-form" : `part-${at}`)?.scrollIntoView({ block: at === "form" ? "center" : "start" });
     });
+  }
+
+  function aim(x: Table, byKeyboard: boolean) {
+    setAimed(x.id === aimed ? null : x.id);
+    setProblem(null);
+    // С клавиатуры сразу переходим к кнопке в карточке.
+    if (byKeyboard && x.id !== aimed) requestAnimationFrame(() => form.current?.querySelector<HTMLElement>(".table-card button")?.focus());
+  }
+
+  function closeCard() {
+    const from = [...(form.current?.querySelectorAll<SVGElement>(`[data-table="${aimed}"]`) ?? [])][0];
+    if (document.activeElement?.closest(".table-card")) from?.focus({ preventScroll: true });
+    setAimed(null);
   }
 
   function pickDate(next: string) {
@@ -177,6 +196,7 @@ export function BookingForm({ lang, t, tables, floors, hours, notes }: {
           // Стол сбрасываем: если гость вернётся назад, форма не предложит тот же стол ещё раз.
           startSending(() => {
             setTableId(null);
+            setAimed(null);
             router.push(`/${lang}/booking/${result.token}`);
           });
           return;
@@ -242,7 +262,7 @@ export function BookingForm({ lang, t, tables, floors, hours, notes }: {
 
       <div className="min-w-0">
         <Part id="table" title={t.table} error={errorAt("table") ?? (table && !tableOk ? fill(t.gone, { n: table.id }) : undefined)}>
-          {!timeOk && <p className="mb-4 text-gold-light">{t.needTime}</p>}
+          <p className={`mb-4 ${timeOk ? "text-mist" : "text-gold-light"}`}>{timeOk ? t.tap : t.needTime}</p>
           <div className={`transition-opacity duration-300 ${fresh ? "" : "opacity-50"}`}>
             <FloorTabs
               label={t.hall}
@@ -251,7 +271,7 @@ export function BookingForm({ lang, t, tables, floors, hours, notes }: {
                 name: f.name[lang],
                 note: fill(t.freeCount, { n: tables.filter((x) => x.floor === f.id && ["free", "picked"].includes(stateOf(x))).length }),
                 plan: (
-                  <FloorPlan floor={f} tables={tables} lang={lang} label={t.hall} choice={{ state: stateOf, describe, onPick: (x) => { setTableId(x.id === tableId ? null : x.id); setProblem(null); } }} />
+                  <FloorPlan floor={f} tables={tables} lang={lang} label={t.hall} choice={{ state: stateOf, aimed, describe, onPick: aim }} />
                 ),
               }))}
             />
@@ -259,14 +279,37 @@ export function BookingForm({ lang, t, tables, floors, hours, notes }: {
           <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-base text-mist">
             {(["free", "picked", "busy", "small"] as const).map((state) => (
               <li key={state} className="flex items-center gap-2">
-                <svg viewBox="0 0 56 36" className="h-8 w-12 shrink-0" aria-hidden="true">
-                  <TableShape table={{ seats: 2, x: 28, y: 18 }} state={state} vip={false} />
+                <svg viewBox="-30 -18 60 36" className="h-9 w-15 shrink-0" aria-hidden="true">
+                  <TableShape seats={2} state={state} />
                 </svg>
                 {t[state]}
               </li>
             ))}
           </ul>
           <div className="mt-3">{notes.hall}</div>
+          {card && (
+            <TableCard id={card.id} title={`${t.table} ${card.id}`} close={t.close} onClose={closeCard}>
+              <p className="mt-2 leading-snug">
+                {fill(t.seats, { seats: card.seats })}
+                <span className="text-gold"> · </span>
+                {zoneOf(card)}
+              </p>
+              {cardState === "free" || cardState === "picked" ? (
+                <>
+                  {cardState === "picked" && <p className="text-base text-gold-light">{t.mine}</p>}
+                  <button
+                    type="button"
+                    onClick={() => { setTableId(cardState === "picked" ? null : card.id); setProblem(null); closeCard(); }}
+                    className={`mt-3 min-h-13 w-full rounded-sm px-6 font-medium transition-colors duration-300 ${cardState === "picked" ? "border border-gold/60 text-gold-light" : "bg-gold text-ink hover:bg-gold-light"}`}
+                  >
+                    {cardState === "picked" ? t.drop : t.pick}
+                  </button>
+                </>
+              ) : (
+                <p className="mt-1 text-mist">{cardState && t[cardState]}</p>
+              )}
+            </TableCard>
+          )}
         </Part>
       </div>
 

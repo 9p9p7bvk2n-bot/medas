@@ -25,7 +25,7 @@ export async function loadDay(asked: unknown): Promise<AdminDay> {
   const [day, fresh, tables] = await Promise.all([
     db().from("bookings").select(columns).gte("starts_at", toInstant(shown, 0).toISOString()).lt("starts_at", toInstant(shown, 24 * 60).toISOString()).order("starts_at").order("table_id"),
     db().from("bookings").select(columns).eq("status", "new").is("seen_at", null).gt("ends_at", now.toISOString()).order("created_at").limit(50),
-    db().from("dining_tables").select("id, floor, seats, x, y, closed").eq("active", true).order("id"),
+    db().from("dining_tables").select("id, floor, seats, closed").eq("active", true).order("id"),
   ]);
   const error = day.error ?? fresh.error ?? tables.error;
   if (error) throw new Error(error.message);

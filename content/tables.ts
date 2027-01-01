@@ -40,42 +40,89 @@ export const seats: Record<number, number> = {
 
 export type Floor = { id: 1 | 2; vip: boolean; name: Text; height: number };
 
-/** Этажи. Ширина схемы всегда 360 точек, height — высота. */
+/** Этажи. Ширина схемы всегда 360 точек, height — высота. Высота одинаковая, чтобы этажи плавно сменяли друг друга. */
 export const planWidth = 360;
 export const floors: Floor[] = [
-  { id: 1, vip: false, name: { ru: "1 этаж", uz: "1-qavat", en: "1st floor" }, height: 436 },
-  { id: 2, vip: true, name: { ru: "2 этаж, VIP", uz: "2-qavat, VIP", en: "2nd floor, VIP" }, height: 232 },
+  { id: 1, vip: false, name: { ru: "1 этаж", uz: "1-qavat", en: "1st floor" }, height: 660 },
+  { id: 2, vip: true, name: { ru: "2 этаж, VIP", uz: "2-qavat, VIP", en: "2nd floor, VIP" }, height: 660 },
 ];
 
-/** Где стоят столы: номер, этаж, отступ слева, отступ сверху (до центра стола). */
-const places: [id: number, floor: 1 | 2, x: number, y: number][] = [
-  [1, 1, 52, 60],
-  [2, 1, 137, 60],
-  [3, 1, 223, 60],
-  [4, 1, 308, 60],
-  [5, 1, 52, 139],
-  [6, 1, 137, 139],
-  [7, 1, 223, 139],
-  [8, 1, 308, 139],
-  [9, 1, 52, 218],
-  [10, 1, 137, 218],
-  [11, 1, 223, 218],
-  [12, 1, 308, 218],
-  [13, 1, 52, 297],
-  [14, 1, 137, 297],
-  [15, 1, 223, 297],
-  [16, 1, 308, 297],
-  [17, 1, 52, 376],
-  [18, 1, 137, 376],
-  [19, 1, 223, 376],
-  [20, 1, 308, 376],
-  [21, 2, 66, 70],
-  [22, 2, 180, 70],
-  [23, 2, 294, 70],
-  [24, 2, 104, 162],
-  [25, 2, 248, 162],
-];
+/** Зоны зала. На втором этаже у каждого стола своя комната. */
+export const zones = {
+  window: { ru: "У окна", uz: "Deraza yonida", en: "By the window" },
+  stage: { ru: "У сцены", uz: "Sahna yonida", en: "By the stage" },
+  center: { ru: "В центре", uz: "Markazda", en: "In the centre" },
+  quiet: { ru: "Тихий угол", uz: "Sokin burchak", en: "Quiet corner" },
+  amber: { ru: "Комната «Янтарь»", uz: "«Kahrabo» xonasi", en: "Amber Room" },
+  emerald: { ru: "Комната «Изумруд»", uz: "«Zumrad» xonasi", en: "Emerald Room" },
+  pearl: { ru: "Комната «Жемчуг»", uz: "«Marvarid» xonasi", en: "Pearl Room" },
+  sapphire: { ru: "Комната «Сапфир»", uz: "«Sapfir» xonasi", en: "Sapphire Room" },
+  golden: { ru: "Золотой зал", uz: "Oltin zal", en: "Golden Hall" },
+} satisfies Record<string, Text>;
 
-export type Table = { id: number; floor: 1 | 2; seats: number; x: number; y: number; closed?: boolean };
+/** Подписи на схеме. */
+export const signs = {
+  amber: { ru: "Янтарь", uz: "Kahrabo", en: "Amber" },
+  emerald: { ru: "Изумруд", uz: "Zumrad", en: "Emerald" },
+  pearl: { ru: "Жемчуг", uz: "Marvarid", en: "Pearl" },
+  sapphire: { ru: "Сапфир", uz: "Sapfir", en: "Sapphire" },
+  golden: zones.golden,
+  stage: { ru: "Сцена", uz: "Sahna", en: "Stage" },
+  bar: { ru: "Бар", uz: "Bar", en: "Bar" },
+  entrance: { ru: "Вход", uz: "Kirish", en: "Entrance" },
+  up: { ru: "2 этаж", uz: "2-qavat", en: "2nd floor" },
+  down: { ru: "1 этаж", uz: "1-qavat", en: "1st floor" },
+} satisfies Record<string, Text>;
 
-export const tables: Table[] = places.map(([id, floor, x, y]) => ({ id, floor, seats: seats[id], x, y }));
+/** round — круглый стол, long — прямоугольный, sofa — с одной стороны диван. */
+export type Form = "round" | "long" | "sofa";
+
+export type Place = {
+  floor: 1 | 2;
+  zone: keyof typeof zones;
+  form: Form;
+  /** Центр стола: отступ слева и сверху. */
+  x: number;
+  y: number;
+  /** 90 — стол повёрнут боком. */
+  turn?: 90;
+  /** Отдельная комната: слева, сверху, ширина, высота. */
+  room?: [x: number, y: number, w: number, h: number];
+};
+
+/** Где стоит каждый стол. Эти места берутся отсюда, а не из базы. */
+export const places: Record<number, Place> = {
+  1: { floor: 1, zone: "window", form: "long", x: 48, y: 70 },
+  2: { floor: 1, zone: "window", form: "long", x: 48, y: 148 },
+  3: { floor: 1, zone: "window", form: "long", x: 48, y: 226 },
+  4: { floor: 1, zone: "window", form: "long", x: 48, y: 304 },
+  5: { floor: 1, zone: "window", form: "long", x: 48, y: 382 },
+
+  6: { floor: 1, zone: "stage", form: "round", x: 119, y: 114 },
+  7: { floor: 1, zone: "stage", form: "round", x: 190, y: 134 },
+  8: { floor: 1, zone: "stage", form: "round", x: 261, y: 114 },
+  9: { floor: 1, zone: "stage", form: "round", x: 119, y: 196 },
+
+  10: { floor: 1, zone: "center", form: "long", x: 190, y: 234 },
+  11: { floor: 1, zone: "center", form: "long", x: 190, y: 406 },
+  12: { floor: 1, zone: "center", form: "round", x: 261, y: 282, turn: 90 },
+  13: { floor: 1, zone: "center", form: "long", x: 261, y: 358, turn: 90 },
+  14: { floor: 1, zone: "center", form: "round", x: 119, y: 358 },
+  15: { floor: 1, zone: "center", form: "round", x: 119, y: 282 },
+
+  16: { floor: 1, zone: "quiet", form: "sofa", x: 48, y: 506 },
+  17: { floor: 1, zone: "quiet", form: "round", x: 126, y: 498 },
+  18: { floor: 1, zone: "quiet", form: "sofa", x: 204, y: 506 },
+  19: { floor: 1, zone: "quiet", form: "sofa", x: 60, y: 602 },
+  20: { floor: 1, zone: "quiet", form: "round", x: 142, y: 598 },
+
+  21: { floor: 2, zone: "amber", form: "sofa", x: 79, y: 112, room: [8, 8, 142, 196] },
+  22: { floor: 2, zone: "emerald", form: "sofa", x: 281, y: 198, room: [210, 120, 142, 146] },
+  23: { floor: 2, zone: "pearl", form: "sofa", x: 79, y: 322, room: [8, 218, 142, 196] },
+  24: { floor: 2, zone: "sapphire", form: "sofa", x: 281, y: 355, room: [210, 280, 142, 134] },
+  25: { floor: 2, zone: "golden", form: "sofa", x: 180, y: 552, room: [8, 440, 344, 212] },
+};
+
+export type Table = { id: number; floor: 1 | 2; seats: number; closed?: boolean };
+
+export const tables: Table[] = Object.entries(places).map(([id, { floor }]) => ({ id: Number(id), floor, seats: seats[Number(id)] }));

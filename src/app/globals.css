@@ -110,6 +110,68 @@
   }
 }
 
+/* Свет свечи на выбранном столе. Меняются только прозрачность и размер: это легко для телефона. */
+.candle {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(255 211 133 / 0.85), rgb(245 184 92 / 0.4) 42%, transparent);
+  will-change: opacity, scale;
+}
+@keyframes light {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+  35% {
+    opacity: 0.84;
+    scale: 0.97;
+  }
+  60% {
+    opacity: 0.96;
+    scale: 1.02;
+  }
+  80% {
+    opacity: 0.88;
+    scale: 0.985;
+  }
+}
+@keyframes card-up {
+  from {
+    opacity: 0;
+    translate: 0 2.5rem;
+  }
+}
+/* Клош на кнопке «Бронь» приподнимается один раз после нажатия. */
+@keyframes lift {
+  45% {
+    transform: translateY(-3.2px) rotate(-10deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .candle {
+    animation:
+      light 0.5s var(--ease-calm) both,
+      flicker 3.6s ease-in-out 0.5s infinite;
+  }
+  .table-card {
+    animation: card-up 0.35s var(--ease-calm) both;
+  }
+  .lift {
+    animation: lift 0.6s var(--ease-calm);
+    transform-origin: 4.5px 16px;
+  }
+}
+
 /* Шторка «Ещё» выезжает снизу. */
 .sheet {
   transform: translateY(100%);

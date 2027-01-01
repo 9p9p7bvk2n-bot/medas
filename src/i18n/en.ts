@@ -41,7 +41,7 @@ export const en: Dictionary = {
   },
   hall: {
     label: "Floor plan",
-    legend: "Numbers: tables. Dots: seats for guests.",
+    legend: "Numbers: tables. Each chair or sofa seat is a place for one guest.",
   },
   booking: {
     intro: "The table is yours for two hours as soon as you send the form.",
@@ -56,6 +56,12 @@ export const en: Dictionary = {
     table: "Table",
     freeCount: "free: {n}",
     needTime: "Choose a time first and the plan will show which tables are free.",
+    tap: "Tap a table to see its details and choose it.",
+    pick: "Choose this table",
+    drop: "Clear my choice",
+    seats: "Seats: {seats}",
+    close: "Close",
+    mine: "This table is chosen",
     gone: "Table {n} doesn’t work for this time. Please choose another.",
     chosen: "Table {n}, {floor}, seats: {seats}",
     free: "Free",

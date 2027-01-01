@@ -35,7 +35,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const t = dict(lang);
   return (
     <html lang={lang} data-scroll-behavior="smooth" className={fonts}>
-      <body className="pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <body className="pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0">
         <ArchDefs />
         <p className="bg-garnet-deep px-4 py-2 text-center text-sm leading-snug text-garnet">{t.demo}</p>
         <div className="relative">

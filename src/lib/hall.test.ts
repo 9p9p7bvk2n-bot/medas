@@ -1,32 +1,41 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { floors, planWidth, seats, tables } from "../../content/tables.ts";
-import { chairs, footprint } from "./hall.ts";
+import { floors, places, planWidth, seats, tables } from "../../content/tables.ts";
+import { footprint, furniture, touchArea } from "./hall.ts";
+
+type Box = { left: number; right: number; top: number; bottom: number };
+const ids = Object.keys(places).map(Number);
+const apart = (a: Box, b: Box) => a.right < b.left || b.right < a.left || a.bottom < b.top || b.bottom < a.top;
 
 test("у каждого стола есть место на схеме и число мест от 1 до 12", () => {
-  assert.deepEqual(tables.map((t) => t.id).sort((a, b) => a - b), Object.keys(seats).map(Number));
+  assert.deepEqual(ids.sort((a, b) => a - b), Object.keys(seats).map(Number));
   for (const t of tables) assert.ok(Number.isInteger(t.seats) && t.seats >= 1 && t.seats <= 12, `стол ${t.id}: мест ${t.seats}`);
 });
 
-test("стульев нарисовано столько же, сколько мест", () => {
-  for (let n = 1; n <= 12; n++) assert.equal(new Set(chairs({ seats: n, x: 100, y: 100 }).map((c) => `${c.x};${c.y}`)).size, n);
+test("стульев и мест на диване нарисовано столько же, сколько мест за столом", () => {
+  for (const form of ["round", "long", "sofa"] as const)
+    for (const vip of [false, true])
+      for (let n = 1; n <= 12; n++) assert.equal(new Set(furniture(n, form, { vip }).points.map((p) => `${p.x};${p.y}`)).size, n, `${form}, мест ${n}`);
 });
 
-function checkPlan(list: typeof tables) {
-  for (const floor of floors) {
-    const boxes = list.filter((t) => t.floor === floor.id).map((t) => ({ id: t.id, ...footprint(t) }));
-    for (const [i, a] of boxes.entries()) {
-      assert.ok(a.left >= 8 && a.right <= planWidth - 8 && a.top >= 8 && a.bottom <= floor.height - 8, `стол ${a.id} выходит за край схемы`);
-      for (const b of boxes.slice(i + 1)) {
-        const apart = a.right < b.left || b.right < a.left || a.bottom < b.top || b.bottom < a.top;
-        assert.ok(apart, `столы ${a.id} и ${b.id} налезают друг на друга`);
+test("столы помещаются на этаж и не налезают друг на друга при любом числе мест", () => {
+  for (let n = 0; n <= 12; n++) {
+    for (const floor of floors) {
+      // n = 0 — число мест из файла, дальше всё, что можно поставить в панели.
+      const boxes = ids.filter((id) => places[id].floor === floor.id).map((id) => ({ id, ...footprint(places[id], n || seats[id]) }));
+      for (const [i, a] of boxes.entries()) {
+        const [x, y, w, h] = places[a.id].room ?? [0, 0, planWidth, floor.height];
+        assert.ok(a.left >= x + 8 && a.right <= x + w - 8 && a.top >= y + 8 && a.bottom <= y + h - 8, `стол ${a.id} выходит за стену, мест ${n}`);
+        for (const b of boxes.slice(i + 1)) assert.ok(apart(a, b), `столы ${a.id} и ${b.id} налезают друг на друга, мест ${n}`);
       }
     }
   }
-}
+});
 
-test("столы помещаются на этаж и не налезают друг на друга", () => checkPlan(tables));
-
-test("схема цела при любом числе мест, которое можно поставить в панели", () => {
-  for (let n = 1; n <= 12; n++) checkPlan(tables.map((t) => ({ ...t, seats: n })));
+test("пальцем нельзя попасть в два стола сразу", () => {
+  const areas = ids.map((id) => ({ id, floor: places[id].floor, a: touchArea(places[id]) })).map(({ id, floor, a }) => ({ id, floor, left: a.x, right: a.x + a.w, top: a.y, bottom: a.y + a.h }));
+  for (const [i, a] of areas.entries()) {
+    assert.ok(a.right - a.left >= 64 && a.bottom - a.top >= 64, `стол ${a.id}: мало места для пальца`);
+    for (const b of areas.slice(i + 1)) assert.ok(a.floor !== b.floor || apart(a, b), `столы ${a.id} и ${b.id}`);
+  }
 });
