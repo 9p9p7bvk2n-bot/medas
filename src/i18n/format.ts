@@ -8,10 +8,10 @@ export function price(value: number, lang: Lang): string {
   return `${digits}\u00a0${currency[lang]}`;
 }
 
-/** 1 блюдо, 2 блюда, 5 блюд */
-export function dishCount(count: number, lang: Lang): string {
-  if (lang === "uz") return `${count} ta taom`;
-  if (lang === "en") return `${count} ${count === 1 ? "dish" : "dishes"}`;
+/** 21 стол, 22 стола, 25 столов */
+export function tableCount(count: number, lang: Lang): string {
+  if (lang === "uz") return `${count} ta stol`;
+  if (lang === "en") return `${count} ${count === 1 ? "table" : "tables"}`;
   const form = new Intl.PluralRules("ru").select(count);
-  return `${count} ${form === "one" ? "блюдо" : form === "few" ? "блюда" : "блюд"}`;
+  return `${count} ${form === "one" ? "стол" : form === "few" ? "стола" : "столов"}`;
 }

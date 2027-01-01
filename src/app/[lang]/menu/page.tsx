@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { categories, dishes } from "@content/menu";
-import { CartBar } from "@/components/CartBar";
+import { ButtonLink } from "@/components/Button";
 import { CategoryNav } from "@/components/CategoryNav";
 import { Example } from "@/components/Example";
-import { Stepper } from "@/components/Stepper";
 import { dict, isLang } from "@/i18n";
 import { price } from "@/i18n/format";
-import { priceList } from "@/lib/menu";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/menu">): Promise<Metadata> {
   const { lang } = await params;
@@ -34,7 +32,7 @@ export default async function MenuPage({ params }: PageProps<"/[lang]/menu">) {
 
       <CategoryNav items={groups.map(({ id, name }) => ({ id, name }))} label={t.menu.sections} />
 
-      <div className="wrap pb-32">
+      <div className="wrap">
         {groups.map((c, groupIndex) => (
           <section key={c.id} id={c.id} className="scroll-mt-14 pt-12 lg:pt-20">
             <h2 className="h-section">{c.name}</h2>
@@ -58,10 +56,7 @@ export default async function MenuPage({ params }: PageProps<"/[lang]/menu">) {
                   <p className="mt-2 text-base leading-snug text-mist">
                     {t.menu.contents}: {d.contents[lang]}
                   </p>
-                  <div className="mt-auto flex items-center justify-between gap-4 pt-5">
-                    <p className="text-lg text-gold-light tabular-nums">{price(d.price, lang)}</p>
-                    <Stepper id={d.id} name={d.name[lang]} t={t.menu} />
-                  </div>
+                  <p className="mt-auto pt-3 text-lg text-gold-light tabular-nums">{price(d.price, lang)}</p>
                 </li>
               ))}
             </ul>
@@ -69,7 +64,12 @@ export default async function MenuPage({ params }: PageProps<"/[lang]/menu">) {
         ))}
       </div>
 
-      <CartBar lang={lang} prices={priceList()} label={t.nav.cart} />
+      <section className="wrap mt-16 mb-20 lg:mt-24 lg:mb-28">
+        <div className="flex flex-col gap-6 border-t border-line pt-10 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="h-section">{t.menu.endTitle}</h2>
+          <ButtonLink href={`/${lang}/booking`}>{t.home.book}</ButtonLink>
+        </div>
+      </section>
     </>
   );
 }

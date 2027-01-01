@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# чужие фото для образца: на сайт и в git не попадают
+/primer/

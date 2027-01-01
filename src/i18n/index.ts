@@ -4,11 +4,11 @@ import { ru, type Dictionary } from "./ru";
 import { uz } from "./uz";
 
 export const defaultLang: Lang = "ru";
-export const sections = ["menu", "booking", "cart", "events", "about", "contacts", "privacy"] as const;
+export const sections = ["menu", "booking", "about", "contacts", "privacy"] as const;
 export type Section = (typeof sections)[number];
 
 /** Разделы, которые ещё не сделаны. */
-export const soonSections = sections.filter((s) => s !== "menu" && s !== "cart");
+export const soonSections = ["about", "contacts", "privacy"] as const satisfies readonly Section[];
 
 const dictionaries: Record<Lang, Dictionary> = { ru, uz, en };
 

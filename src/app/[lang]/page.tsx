@@ -5,11 +5,10 @@ import type { ComponentProps } from "react";
 import { dishes } from "@content/menu";
 import { places } from "@content/places";
 import { restaurant } from "@content/restaurant";
-import { tables } from "@content/tables";
 import { Arch } from "@/components/Arch";
 import { ButtonLink, TextLink } from "@/components/Button";
 import { Example } from "@/components/Example";
-import { FloorPlan } from "@/components/FloorPlan";
+import { Hall } from "@/components/Hall";
 import { dict, isLang } from "@/i18n";
 import { price } from "@/i18n/format";
 
@@ -105,44 +104,16 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <h2 className="h-section">{t.home.hallTitle}</h2>
           <p className="mt-5 max-w-[34rem] text-mist">{t.home.hallText}</p>
           <div className="mt-8 hidden lg:block">
-            <ButtonLink href={to("booking")}>{t.home.hallLink}</ButtonLink>
+            <ButtonLink href={to("booking")}>{t.home.book}</ButtonLink>
           </div>
         </div>
         <div className="reveal">
-          <FloorPlan lang={lang} label={t.home.hallAlt} className="mx-auto w-full max-w-md" />
-          <p className="mx-auto mt-3 max-w-md">
-            <Example show={tables.some((x) => x.example)} t={t} />
-          </p>
-          <div className="mt-6 lg:hidden">
+          <Hall lang={lang} t={t} />
+          <div className="mx-auto mt-6 max-w-md lg:hidden">
             <ButtonLink href={to("booking")} className="w-full">
-              {t.home.hallLink}
+              {t.home.book}
             </ButtonLink>
           </div>
-        </div>
-      </section>
-
-      <section className="border-y border-line bg-night">
-        <div className="wrap reveal flex flex-col gap-8 py-16 lg:flex-row lg:items-center lg:justify-between lg:py-20">
-          <div>
-            <h2 className="h-section">{t.home.deliveryTitle}</h2>
-            <p className="mt-5 max-w-[36rem] text-mist">{t.home.deliveryText}</p>
-          </div>
-          <ButtonLink href={to("menu")} kind="line" className="shrink-0">
-            {t.home.deliveryLink}
-          </ButtonLink>
-        </div>
-      </section>
-
-      <section className="relative isolate flex min-h-[34rem] flex-col justify-end overflow-hidden lg:min-h-[40rem]">
-        <Image src={places.banquet.photo} alt="" fill sizes="100vw" className="-z-20 object-cover object-[78%_50%]" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/65 via-45% to-ink/10" />
-        <div className="wrap reveal py-16">
-          <Example show={places.banquet.example} t={t} />
-          <h2 className="h-section mt-3">{t.home.eventsTitle}</h2>
-          <p className="mt-5 max-w-[36rem]">{t.home.eventsText}</p>
-          <p className="mt-4">
-            <TextLink href={to("events")}>{t.home.eventsLink}</TextLink>
-          </p>
         </div>
       </section>
 

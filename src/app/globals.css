@@ -52,7 +52,8 @@
 }
 
 @utility h-section {
-  font-size: clamp(2.25rem, 1.6rem + 3.2vw, 4rem);
+  /* 9.2vw: самое длинное слово, «конфиденциальности», помещается и на узком телефоне. */
+  font-size: clamp(1.75rem, min(9.2vw, 1.6rem + 3.2vw), 4rem);
   line-height: 1.06;
 }
 

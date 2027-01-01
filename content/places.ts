@@ -1,4 +1,3 @@
-import banket from "./photos/banket.jpg";
 import glavnoe from "./photos/glavnoe.jpg";
 import zal from "./photos/zal.jpg";
 
@@ -6,5 +5,4 @@ import zal from "./photos/zal.jpg";
 export const places = {
   hero: { photo: glavnoe, example: true },
   hall: { photo: zal, example: true },
-  banquet: { photo: banket, example: true },
 };

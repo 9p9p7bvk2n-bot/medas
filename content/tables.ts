@@ -1,38 +1,81 @@
 import type { Marked, Text } from "./types";
 
+/** Когда число мест и расстановка станут настоящими, поставьте example: false. */
+export const hall: Marked = { example: true };
+
 /**
- * Схема зала. Рисуется на листе 360 × 420 точек:
- * x — отступ слева, y — отступ сверху (центр столика).
+ * ЧИСЛО МЕСТ ЗА СТОЛАМИ
+ * Слева номер стола, справа число мест. Поменяйте число справа,
+ * и стулья на схеме перерисуются сами. Можно от 1 до 12 мест.
  */
-export type Zone = { id: string; name: Text; x: number; y: number; w: number; h: number };
-export type Table = Marked & {
-  id: number;
-  seats: number;
-  shape: "round" | "wide" | "tall";
-  x: number;
-  y: number;
+export const seats: Record<number, number> = {
+  // 1 этаж
+  1: 2,
+  2: 4,
+  3: 4,
+  4: 2,
+  5: 4,
+  6: 4,
+  7: 4,
+  8: 4,
+  9: 2,
+  10: 6,
+  11: 6,
+  12: 2,
+  13: 4,
+  14: 4,
+  15: 4,
+  16: 4,
+  17: 2,
+  18: 6,
+  19: 6,
+  20: 2,
+  // 2 этаж, VIP
+  21: 6,
+  22: 6,
+  23: 6,
+  24: 8,
+  25: 10,
 };
 
-export const plan = { width: 360, height: 420 };
+export type Floor = { id: 1 | 2; vip: boolean; name: Text; height: number };
 
-export const zones: Zone[] = [
-  { id: "terrace", name: { ru: "Терраса", uz: "Terrasa", en: "Terrace" }, x: 6, y: 6, w: 348, h: 96 },
-  { id: "main", name: { ru: "Основной зал", uz: "Asosiy zal", en: "Main hall" }, x: 6, y: 110, w: 226, h: 304 },
-  { id: "vip1", name: { ru: "VIP 1", uz: "VIP 1", en: "VIP 1" }, x: 240, y: 110, w: 114, h: 156 },
-  { id: "vip2", name: { ru: "VIP 2", uz: "VIP 2", en: "VIP 2" }, x: 240, y: 274, w: 114, h: 140 },
+/** Этажи. Ширина схемы всегда 360 точек, height — высота. */
+export const planWidth = 360;
+export const floors: Floor[] = [
+  { id: 1, vip: false, name: { ru: "1 этаж", uz: "1-qavat", en: "1st floor" }, height: 436 },
+  { id: 2, vip: true, name: { ru: "2 этаж, VIP", uz: "2-qavat, VIP", en: "2nd floor, VIP" }, height: 232 },
 ];
 
-export const tables: Table[] = [
-  { id: 1, seats: 2, shape: "round", x: 70, y: 62, example: true },
-  { id: 2, seats: 2, shape: "round", x: 180, y: 62, example: true },
-  { id: 3, seats: 2, shape: "round", x: 290, y: 62, example: true },
-  { id: 4, seats: 4, shape: "round", x: 65, y: 168, example: true },
-  { id: 5, seats: 4, shape: "round", x: 173, y: 168, example: true },
-  { id: 6, seats: 2, shape: "round", x: 65, y: 236, example: true },
-  { id: 7, seats: 2, shape: "round", x: 173, y: 236, example: true },
-  { id: 8, seats: 4, shape: "round", x: 65, y: 304, example: true },
-  { id: 9, seats: 4, shape: "round", x: 173, y: 304, example: true },
-  { id: 10, seats: 6, shape: "wide", x: 119, y: 374, example: true },
-  { id: 11, seats: 8, shape: "tall", x: 297, y: 196, example: true },
-  { id: 12, seats: 6, shape: "tall", x: 297, y: 352, example: true },
+/** Где стоят столы: номер, этаж, отступ слева, отступ сверху (до центра стола). */
+const places: [id: number, floor: 1 | 2, x: number, y: number][] = [
+  [1, 1, 52, 60],
+  [2, 1, 137, 60],
+  [3, 1, 223, 60],
+  [4, 1, 308, 60],
+  [5, 1, 52, 139],
+  [6, 1, 137, 139],
+  [7, 1, 223, 139],
+  [8, 1, 308, 139],
+  [9, 1, 52, 218],
+  [10, 1, 137, 218],
+  [11, 1, 223, 218],
+  [12, 1, 308, 218],
+  [13, 1, 52, 297],
+  [14, 1, 137, 297],
+  [15, 1, 223, 297],
+  [16, 1, 308, 297],
+  [17, 1, 52, 376],
+  [18, 1, 137, 376],
+  [19, 1, 223, 376],
+  [20, 1, 308, 376],
+  [21, 2, 66, 70],
+  [22, 2, 180, 70],
+  [23, 2, 294, 70],
+  [24, 2, 104, 162],
+  [25, 2, 248, 162],
 ];
+
+export type Table = { id: number; floor: 1 | 2; seats: number; x: number; y: number };
+
+export const tables: Table[] = places.map(([id, floor, x, y]) => ({ id, floor, seats: seats[id], x, y }));
